@@ -6,11 +6,11 @@ const applyOpt = () => { snd.setVol(OPT.vol); snd.voice = OPT.voice; if (quality
 const SLOTS = 3, readSlot = i => { try { const s = JSON.parse(localStorage.getItem(SLOTKEY(i))); return s && s.v === 1 ? Object.assign(FRESH(), fixSave(s)) : null; } catch (e) { return null; } };
 try { const old = localStorage.getItem('redline1'); if (old) { if (!localStorage.getItem(SLOTKEY(0))) localStorage.setItem(SLOTKEY(0), old); localStorage.removeItem('redline1'); } } catch (e) { } // the single save from before becomes file 1
 const playedFor = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + 'h ' + m % 60 + 'm' : m + 'm'; };
-const show = id => { for (const e of document.querySelectorAll('.screen')) e.hidden = e.id !== id; document.body.classList.toggle('playing', mode === 'play'); $('hudtext').hidden = mode !== 'play'; };
+const show = id => { for (const e of document.querySelectorAll('.screen')) e.hidden = e.id !== id; document.body.classList.toggle('playing', mode === 'play'); document.body.classList.toggle('inmenu', mode === 'shop' || mode === 'choice'); $('hudtext').hidden = mode !== 'play'; };
 const setMode = (m, id) => { mode = m; mouse.down = false; for (const k in keys) keys[k] = false; show(id || ''); if (m !== 'play') { const b = id && ($(id).querySelector('button.go:not([hidden])') || $(id).querySelector('button')); if (b) b.focus({ preventScroll: true }); } };
 
 /* ---------- messages ---------- */
-let toastT = 0; hooks.toast = s => { const e = $('toast'); if (!s) { toastT = Math.min(toastT, .01); return; } e.textContent = s; e.classList.add('on'); toastT = 3.2; };
+let toastT = 0; document.body.appendChild($('toast')); hooks.toast = s => { const e = $('toast'); if (!s) { toastT = Math.min(toastT, .01); return; } e.textContent = s; e.classList.add('on'); toastT = 3.2; };
 const FUNFACE = { Earl: 'earl', Nina: 'nina', 'Slow Hand Sam': 'sam', 'Mama Dukes': 'dukes', 'Soft Pete': 'pete', 'Quick Rita': 'rita', 'The Professor': 'prof', Brick: 'brick', 'Cousin Vic': 'vic', 'Queen Bee': 'queen' };
 const TINO = { shirt: '#3f6a4a', hair: '#1d1714', skin: '#c99773' }, faceOf = w => { const c = CREW.find(q => q.name === w); return w === 'Gerald' ? LOOK.face('gerald') : w === 'Tino' ? LOOK.face('tino', TINO) : w === 'Late Lou' ? LOOK.face('lou') : w === 'Kevin' ? LOOK.face('kevin') : FUNFACE[w] ? LOOK.face(FUNFACE[w]) : w === 'Juno' ? LOOK.face('juno') : w === 'Detective Vance' ? LOOK.face('vance') : c ? LOOK.face(c.id, c) : ''; };
 const msgs = []; let msgT = 0, radioT = 14, radioI = 0, radioOn = 0;
