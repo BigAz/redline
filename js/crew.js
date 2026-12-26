@@ -22,7 +22,7 @@ function palsTick() {
 function palAI(p, dt, D) { // stand around, look at whoever is talking
   if (hyp(p.x - p.hx, p.y - p.hy) > 7) { move(p, p.hx, p.hy, 50, dt); return; } const g = p.buyer ? { x: p.x, y: p.y + 60 } : geraldAt(), a = D < 150 && !P.dead ? Math.atan2(P.y - p.y, P.x - p.x) : p.boss ? Math.PI / 2 + Math.sin(time * .4) * .8 : Math.atan2(g.y - p.y, g.x - p.x) + Math.sin(time * .5 + p.hx) * .4; p.a += clamp(angd(p.a, a), -3 * dt, 3 * dt);
 }
-function geraldAct() { if (!geraldHere()) return null; const p = people.find(p => p.boss); return p && hyp(p.x - P.x, p.y - P.y) < 34 ? payAct(p) || { k: 'gerald', x: p.x, y: p.y, label: st.met ? 'Talk to Gerald' : 'Meet Gerald', hold: 0 } : null; }
+function geraldAct() { if (!geraldHere()) return null; const p = people.find(p => p.boss); return p && hyp(p.x - P.x, p.y - P.y) < 44 ? payAct(p) || { k: 'gerald', x: p.x, y: p.y, label: st.met ? 'Talk to Gerald' : 'Meet Gerald', hold: 0 } : null; }
 hooks.gerald = () => {
   jobHeal();
   if (hunted()) { hooks.toast('Gerald won’t talk with cops around. Lose them first.'); return; } if (st.met) { hooks.shop('crew'); return; }

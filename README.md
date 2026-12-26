@@ -223,6 +223,8 @@ Loot goes into bags you carry, two at most. Put them in a car trunk, then sell t
 
 Hold G to throw a bag. It clears fences and counters, bounces off walls, and can land right in an open trunk.
 
+When you put bags in a trunk you can see them in there: the trunk lid, the van doors or the pickup bed is open, and every bag is lying inside.
+
 ## Who buys what
 Every buyer takes everything, but each one pays a different percent of what it's worth. Walk up and press E to see the list, then sell one type or all of it. The numbers are also painted on the ground at each spot.
 
@@ -301,6 +303,14 @@ There's one on the docks and four more vans around the city as it opens up. Almo
 - **Yours for good:** night vision.
 
 If you had black market gear from before, you get five of each thing you owned.
+
+## Tires
+Any tire can be shot out, on any car. Two pistol shots do it, or four on a SWAT truck or a money truck. A flat makes a car slower and pulls it to that side.
+
+- **Cop cars** on two flats give up the chase. The cops get out and come after you on foot.
+- **Regular drivers** pull over and run.
+- **Your car** can get hit too. Every car carries one spare: stand next to the flat and hold E. Going home or opening the car upgrade shop gives you four new ones.
+- Tires can't go flat during a street race.
 
 ## Cops and small stuff
 Hit a trash can, a light post, a bench or a parking meter in front of a patrol car and you only get a warning.
@@ -385,6 +395,9 @@ Every home after the garage comes with one big heist. They're all up on Gerald's
 
 ### The flower shop
 Rose's Flower Shop is a real store in Southgate, right behind Sterling & Sons. On a normal day it's open, with flowers, a register and a safe in the back. On the night of The Sterling Star it's closed and it's your way in: break in, turn off the alarm box in the back office, find the three flower boxes with the drill in them, and drill through the brick wall both stores share. When you're through, the wall is really open and you walk into the back of the jewelry store. It gets fixed after the job.
+
+### Things you put down
+Drills, charges, spikes, fuses, codes and torches go where you put them and stay there. Everything a heist needs is in the room from the start, and it's solid, so you walk around it. Guards and cops come in through real doors (or a hatch on a deck), and nobody shows up or disappears in front of you.
 
 ### The police on a heist
 Nobody comes until somebody sets off the alarm. Then everybody gets the same countdown. When it runs out they come in through the doors of whatever floor you're on, a few at a time, and more of them the longer you stay. They're waiting outside when you leave. The laundromat can't call the cops, so its own people come instead, and so do the prison's.

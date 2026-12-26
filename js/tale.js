@@ -28,7 +28,7 @@ function ringTick(dt) {
   }
   if (TL.call || t.out || st.played < TL.next || (TL.look = (TL.look || 0) - dt) > 0) return; TL.look = .5; if (hunted() || live() || ME.dead || deepAt(ME) || !quietNow() || ME.car && hyp(ME.car.vx, ME.car.vy) > 190) return;
   const p = PHONES.filter(p => { const d = hyp(p.x - ME.x, p.y - ME.y); return !p.down && d > 40 && d < 290 && isOpenAt(p.x, p.y); }).sort((a, b) => hyp(a.x - ME.x, a.y - ME.y) - hyp(b.x - ME.x, b.y - ME.y))[0]; if (!p) return; const c = nextCall(); if (!c) { TL.next = st.played + 60; return; }
-  TL.ring = { p, c, t: 19, s: 0 }; if (!st.tips.ring) { st.tips.ring = 1; hooks.tip('A payphone is ringing. You can go pick it up, or leave it.'); }
+  TL.ring = { p, c, t: 19, s: 0 }; snd.load(linesOf(c)); if (!st.tips.ring) { st.tips.ring = 1; hooks.tip('A payphone is ringing. You can go pick it up, or leave it.'); }
 }
 function hangUp(why) { const c = TL.call; if (!c) return; TL.call = null; TL.next = st.played + 90; msgs.length = 0; msgT = Math.min(msgT, .01); snd.hush(); hooks.toast(why); hooks.others('hung up.'); }
 function callTick() {
@@ -115,7 +115,7 @@ function taleAct() {
   if (P !== ME) return null; const r = TL.ring; if (r && !P.car && hyp(r.p.x - P.x, r.p.y - P.y) < 30) return { k: 'tale', w: 'phone', x: r.p.x, y: r.p.y, hold: 0, label: 'Pick up the phone' }; return underAct();
 }
 function taleDo(a) {
-  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.warm(TL.call.l); snd.play('pick'); hooks.others('picked up a payphone. It’s Tino.'); NET.all('ca', r.c.hm === undefined ? 0 : 1); return; }
+  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.load(TL.call.l); snd.play('pick'); hooks.others('picked up a payphone. It’s Tino.'); NET.all('ca', r.c.hm === undefined ? 0 : 1); return; }
   if (a.w === 'ride') { RIDE.n = a.n; RIDE.t = 9; RIDE.away = 0; $('rider').innerHTML = faceOf(a.n) + '<b>' + a.n + '</b>'; hooks.toast(a.n + ' gets in when you do.'); snd.play('door'); return; }
   underDo(a);
 }

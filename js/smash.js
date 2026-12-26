@@ -20,7 +20,7 @@ function smashTap() { const a = act, r = smashOnce(); if (r && a && a.k === 'loo
 function smashOnce() { // one press of F
   const a = act; if (!a || !a.mash || time - tapT < .06) return false; if (a.k === 'cash') { tapT = time; return cashTap(); } const i = smashInfo(a), o = a.o; tapT = time;
   if (a.k === 'door') {
-    o.sm = i.done + 1; P.swing = 1; cam.shake = Math.max(cam.shake, 3); snd.play('thud'); noise(P.x, P.y, st.tools.crowbar ? 90 : 170); part(o.x, o.y, 4, { v: 60, c: '#8a6a48', r: 1.4, life: .3, k: 1 });
+    o.sm = i.done + 1; if (st.tools.crowbar || P.gun === 'fists' && meleeNow().len) P.swing = 1; else P.kick = 1; cam.shake = Math.max(cam.shake, 3); snd.play('thud'); noise(P.x, P.y, st.tools.crowbar ? 90 : 170); part(o.x, o.y, 4, { v: 60, c: '#8a6a48', r: 1.4, life: .3, k: 1 });
     if (o.sm >= i.n) { o.sm = 0; o.lock = 0; snd.play('smash'); doorIn(o); } NET.ev('do', o.id, o.lock, o.sm);
     return true;
   }

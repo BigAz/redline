@@ -58,7 +58,7 @@ function bagsTick(dt) {
     k.f = (k.f || 0) + dt; const q = bagAt(k);
     if (k.by !== me && !ME.dead && !ME.car && st.bags.length < BAGS && hyp(q.x - ME.x, q.y - ME.y) < 17) { k.t = -1; st.bags.push(k.bag); NET.ev('px', k.id); if (handsFull() && isLong(G0())) ME.gun = 'fists'; snd.play('grab'); hooks.toast('Nice catch.'); NET.to(NET.pal(k.by), 'to', NET.myName() + ' caught it.'); hooks.changed(); continue; }
     if (flying(k)) continue; snd.play('thud', k.x, k.y); part(k.x, k.y, 6, { v: 45, c: '#8f8a7c', r: 1.6, life: .4, k: 2 }); if (k.by !== me) continue;
-    for (const c of cars) { if (c.boom || c.fire || c.ai || hyp(c.vx, c.vy) > 25) continue; const l = c.L / 2; if (hyp(c.x - Math.cos(c.a) * l - k.x, c.y - Math.sin(c.a) * l - k.y) < 24 && trunkOf(c).length < trunkCap(c)) { k.t = -1; NET.ev('px', k.id); trunkOf(c).push(k.bag); NET.trunk(c); snd.play('door'); hooks.toast('Right in the trunk.'); break; } }
+    for (const c of cars) { if (c.boom || c.fire || c.ai || hyp(c.vx, c.vy) > 25) continue; const l = c.L / 2; if (hyp(c.x - Math.cos(c.a) * l - k.x, c.y - Math.sin(c.a) * l - k.y) < 24 && trunkOf(c).length < trunkCap(c)) { k.t = -1; NET.ev('px', k.id); trunkOf(c).push(k.bag); c.lidT = 1.6; NET.trunk(c); snd.play('door'); hooks.toast('Right in the trunk.'); break; } }
   }
 }
 function spillBags() { // you went down: they land around you, and anyone can pick them up
@@ -83,7 +83,7 @@ function trunkAct() {
   if (st.bags.length || t.length || c.mine) return { k: 'trunk', c, x: c.x, y: c.y, label: st.bags.length ? 'Trunk is full. Open it' : 'Open trunk', hold: 0 };
   return null;
 }
-function stowBags(c) { const t = trunkOf(c); let n = 0; while (st.bags.length && t.length < trunkCap(c)) { t.push(st.bags.shift()); n++; } NET.trunk(c); snd.play('door'); hooks.toast(plural(n, 'bag') + ' in the trunk.' + (c.mine ? '' : ' Don’t lose this car.')); if (c.mine) hooks.others('put ' + plural(n, 'bag') + ' in the trunk.'); hooks.changed(); }
+function stowBags(c) { const t = trunkOf(c); let n = 0; while (st.bags.length && t.length < trunkCap(c)) { t.push(st.bags.shift()); n++; } bagsIn(c, P.x, P.y, n); NET.trunk(c); if (c.mine) NET.ev('bi', c.nid, Math.round(P.x), Math.round(P.y), n); snd.play('door'); hooks.toast(plural(n, 'bag') + ' in the trunk.' + (c.mine ? '' : ' Don’t lose this car.')); if (c.mine) hooks.others('put ' + plural(n, 'bag') + ' in the trunk.'); hooks.changed(); }
 
 /* ---------- selling ---------- */
 const nearCars = () => cars.filter(c => !c.boom && (c === P.car || hyp(c.x - P.x, c.y - P.y) < 150) && trunkOf(c).length);
