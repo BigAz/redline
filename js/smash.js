@@ -11,9 +11,9 @@ function smashInfo(a) { // what the next tap does, and how far along you are
   if (a.k === 'cash') return { n: a.n, done: a.done };
   if (a.k === 'door') return { phase: 'smash', n: hitsFor(null, 'door'), done: a.o.sm || 0, label: meleeNow().id === 'sledge' ? 'Knock it down' : st.tools.crowbar ? 'Pry it open' : 'Kick it in' };
   const o = a.o, L = a.L, h = hitsFor(L); if (L.pick && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Pick the lock' }; if (L.crack && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Crack the safe' };
-  if (!o.cracked && (o.sm || 0) < h) return { phase: 'smash', n: h, done: o.sm || 0, label: 'Smash it open' };
-  if (L.pull) return { phase: 'pull', n: L.pull, done: o.gr || 0, label: 'Grab the ' + L.name };
-  return { phase: 'grab', n: L.grabs, done: o.gr || 0, label: 'Grab it all' };
+  if (!o.cracked && (o.sm || 0) < h) return { phase: 'smash', n: h, done: o.sm || 0, label: 'CjmP'.includes(o.t) ? 'Smash it open: ' + goodAt(o, a.b, 0) : 'Smash it open' };
+  if (L.pull) return { phase: 'pull', n: L.pull, done: o.gr || 0, label: 'Grab the ' + goodAt(o, a.b, 0) };
+  return { phase: 'grab', n: L.grabs, done: o.gr || 0, label: L.pocket && !(live(a.b) && o.t !== 'Q') || L.guns || o.t === 'E' ? 'Grab it all' : 'Grab the ' + goodAt(o, a.b, o.gr) };
 }
 let tapT = 0;
 function smashTap() { const a = act, r = smashOnce(); if (r && a && a.k === 'loot') NET.obj(a.o); return r; }
@@ -34,12 +34,12 @@ function smashOnce() { // one press of F
   P.swing = .7;
   if (i.phase === 'pull') {
     o.gr = i.done + 1; snd.play('click'); if (o.gr < i.n) return true;
-    const v = lootValue(o, b, a.L); if (!addLoot({ n: a.L.item, v, w: a.L.w, h: live(b) ? 1 : undefined })) { o.gr = i.n - 1; return true; } floatText(o.x, o.y, '$' + v); o.got = true; taleLoot(o, b); snd.play('cash'); hooks.changed(); return true;
+    const v = lootValue(o, b, a.L), it = goodAt(o, b, 0); if (!addLoot({ n: it, v, w: a.L.w, h: live(b) ? 1 : undefined })) { o.gr = i.n - 1; return true; } tookIt(it, v, o); o.got = true; taleLoot(o, b); snd.play('cash'); hooks.changed(); return true;
   }
   if (a.L.guns) { o.gr = i.done + 1; lockerGrab(o.gr >= i.n); if (o.gr >= i.n) { o.got = true; taleLoot(o, b); o.back = time + 240; } hooks.changed(); return true; }
   dyePop(o, b); if (!o.val) o.val = lootValue(o, b, a.L); const v = Math.max(1, Math.round(o.val / i.n * (.7 + R() * .6)));
-  if (a.L.pocket && !(live(b) && o.t !== 'Q')) st.cash += v; else if (!addLoot({ n: pieceFor(o, b), v, w: (a.L.w || 2) / i.n, h: live(b) ? 1 : undefined })) return true;
-  o.gr = i.done + 1; floatText(o.x, o.y, '$' + v); snd.play('grab'); if (o.gr >= i.n) { o.got = true; taleLoot(o, b); o.back = time + 420; snd.play('cash'); } hooks.changed(); return true;
+  const it = goodAt(o, b, o.gr), loose = a.L.pocket && !(live(b) && o.t !== 'Q'); if (loose) st.cash += v; else if (!addLoot({ n: it, v, w: (a.L.w || 2) / i.n, h: live(b) ? 1 : undefined })) return true;
+  o.gr = i.done + 1; if (loose) floatText(o.x, o.y, '$' + v); else tookIt(it, v, o); snd.play('grab'); if (o.gr >= i.n) { o.got = true; taleLoot(o, b); o.back = time + 420; snd.play('cash'); } hooks.changed(); return true;
 }
 function doorIn(d) { const b = buildings[d.b]; b.trespass = 1; b.who = P; if (NET.guest) { NET.tell('ki', d.id); return; } if (!b.home) for (const p of people) if (p.b === b.id && seen(p)) { if (p.kind === 'guard') p.mad = 1; else scare(p); } }
 const PLENTY = { store: .55, villa: .75 }; // big places have a lot more to grab, so each thing is worth a bit less

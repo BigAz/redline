@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 78; // everybody needs the same version of the game
+const BUILD = 79; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = /github\.io$/.test(location.hostname) ? location.host + location.pathname.replace(/\/(index\.html)?$/, '') : 'bigaz.github.io/redline';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -238,7 +238,7 @@ case 'sh0': { const z = GUNS[e[10]] || {}, v = z.v || (z.blast ? 460 : 860); bul
   },
   guestStep(dt) { // the friend's turn: their own character for real, the rest of the city from the host
     safe('friends', () => this.mateStep(dt)); if (!P.dead) { safe('you', () => { playerTick(dt); gateTick(dt); }); if (mode === 'play') safe('things to use', () => actTick(dt)); } safe('crew', palsTick); safe('doors', () => doorsTick(dt)); safe('people', () => this.crowd(dt)); if (!P.dead) safe('cuffs', () => cuffTick(dt)); safe('cars', () => carsTick(dt), () => strikeOut(NOWCAR)); if (P.car) { P.x = P.car.x; P.y = P.car.y; }
-    for (const c of cars) if (c.own && c !== P.car && !c.boom && !c.fire) { c.idle = (c.idle || 0) + dt; if (hyp(c.vx, c.vy) < 4 || c.idle > 4) { this.tell('gv', c.nid, this.carRow(c)); c.own = 0; c.sn = this.up.snapN; c.n = { t: this.up.rxT, x: c.x, y: c.y, a: c.a, vx: 0, vy: 0, w: 0 }; } }
+    if (P.car) P.car.gl = 0; for (const c of cars) if (c.own && c !== P.car && !c.gl && !c.boom && !c.fire) { c.idle = (c.idle || 0) + dt; if (hyp(c.vx, c.vy) < 4 || c.idle > 4) { this.tell('gv', c.nid, this.carRow(c)); c.own = 0; c.sn = this.up.snapN; c.n = { t: this.up.rxT, x: c.x, y: c.y, a: c.a, vx: 0, vy: 0, w: 0 }; } }
     safe('bullets', () => bulletsTick(dt), () => bullets.shift()); safe('bags', () => bagsTick(dt)); townTick(dt); safe('store tricks', () => xtTick(dt)); for (const p of people) if (p.sw > 0) p.sw -= dt * 4; safe('sparks', () => fxTick(dt)); safe('scenery', () => sceneryTick(dt)); safe('GPS', () => gpsTick(dt)); checkUp(); if (heat === 0 && (sT += dt) > 12) { sT = 0; save(); }
   },
 };

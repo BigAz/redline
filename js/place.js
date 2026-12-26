@@ -121,8 +121,8 @@ function bodiesOn() {
     BODS.l.push({ x, y, l: ext(-1, 0, B[2]), r: ext(1, 0, B[2]), u: ext(0, -1, B[3]), d: ext(0, 1, B[3]) }); const i = idx(X, Y); if (!solid[i] && !solid0[i]) { solid[i] = S.PROP; BODS.t.push(i); } } }
 }
 function bodiesOff() { if (!BODS) return; for (const i of BODS.t) if (solid[i] === S.PROP && !solid0[i]) solid[i] = S.NONE; BODS = null; }
-function bodyPush(q, r) {
-  for (const b of BODS.l) { const dx = q.x - b.x, dy = q.y - b.y; if (dx < -b.l - r || dx > b.r + r || dy < -b.u - r || dy > b.d + r) continue; const nx = clamp(dx, -b.l, b.r), ny = clamp(dy, -b.u, b.d); let ex = dx - nx, ey = dy - ny; const d = hyp(ex, ey); if (d >= r) continue; if (d > .01) { q.x += ex / d * (r - d); q.y += ey / d * (r - d); } else { const o = [[-b.l - r - dx, 0], [b.r + r - dx, 0], [0, -b.u - r - dy], [0, b.d + r - dy]].sort((a, c) => hyp(...a) - hyp(...c))[0]; q.x += o[0]; q.y += o[1]; } }
+function bodyPush(q, r, l = BODS.l) {
+  for (const b of l) { const dx = q.x - b.x, dy = q.y - b.y; if (dx < -b.l - r || dx > b.r + r || dy < -b.u - r || dy > b.d + r) continue; const nx = clamp(dx, -b.l, b.r), ny = clamp(dy, -b.u, b.d); let ex = dx - nx, ey = dy - ny; const d = hyp(ex, ey); if (d >= r) continue; if (d > .01) { q.x += ex / d * (r - d); q.y += ey / d * (r - d); } else { const o = [[-b.l - r - dx, 0], [b.r + r - dx, 0], [0, -b.u - r - dy], [0, b.d + r - dy]].sort((a, c) => hyp(...a) - hyp(...c))[0]; q.x += o[0]; q.y += o[1]; } }
 }
 function placeTick() { // the countdown hits zero, and everything you wired up goes
   if (!live()) { PLC.boom = ''; bodiesOff(); return; } bodiesOn(); if (jobId() === 'movie') { const p = jobRun().p_mbm || 0; if (p < 100) PLC.boom = ''; else if (PLC.boom !== 'movie') { PLC.boom = 'movie'; if (H.pt < 4 || H.ph === 5) spotsOf('mov2', 'a').forEach((s, i) => setTimeout(() => { if (!live()) return; snd.play('boom', s.x, s.y); part(s.x, s.y - 6, 24, { v: 170, c: '#ff9a3c', r: 6, life: .55, grow: 13, k: 3 }); part(s.x, s.y - 6, 16, { v: 70, c: '#2a2624', r: 8, life: 1.500, grow: 15, k: 2 }); cam.shake = Math.max(cam.shake, 9); }, 160 + i * 230)); } }

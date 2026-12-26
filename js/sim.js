@@ -400,7 +400,7 @@ function activate(b) {
   for (const s of b.spawns) { if (s.dead) continue; const o = { b: b.id, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2 }; if (b.op && s.k === 'h') mkP('ped', s.x, s.y, { ...o, st: 'stand', hood: false, umb: false, told: 0, shirt: pick(b.op === 'casino' || b.op === 'yacht' ? ['#1d1f24', '#7a1f3a', '#e8e4da', '#2f3f6a', '#c9a24a'] : ['#4a5a6a', '#6a5a4a', '#8f8a80']) }); else if (s.k === 'N') { if (!b.closed) mkP('clerk', s.x, s.y, o); } else if (s.k === 'h') mkP('res', s.x, s.y, o); else if (s.k === 'q') mkP('ped', s.x, s.y, Object.assign(o, { st: 'dance', shirt: pick(['#7a3b5c', '#2f6a70', '#8a6a2c', '#4a3f7a', '#8f8a80']) })); else mkP('guard', s.x, s.y, Object.assign(o, guardKit(b, s))); }
 }
 function resetB(b) { NET.ev('rb', b.id); b.mobT = b.mobN = 0; b.hot = b.alarm = b.trespass = b.quiet = b.hit = 0; for (const s of b.spawns) s.dead = false; for (const o of objects) if (o.b === b.id) resetO(o); for (const d of doors) if (d.b === b.id) { d.lock = d.lock0; d.sm = 0; if (d.kind === 'J') { d.open = false; for (const k of d.tiles) solid[k] = S.BARS; } if (d.down) { d.down = 0; d.open = false; d.s = 0; for (const k of d.tiles) solid[k] = S.DOOR; } } for (const [k, g] of glassAt) if (g.b === b.id) solid[k] = S.GLASS; xtAgain(b); }
-function resetO(o) { o.got = false; o.dy = o.dm = 0; o.cracked = o.sm = o.gr = o.open = o.touched = o.val = 0; if (o.tile) { solid[o.tile] = S.PROP; if (o.b !== STREET) delete o.tile; } }
+function resetO(o) { if (o.got || o.gr) o.rn = (o.rn || 0) + 1; o.got = false; o.dy = o.dm = 0; o.cracked = o.sm = o.gr = o.open = o.touched = o.val = 0; if (o.tile) { solid[o.tile] = S.PROP; if (o.b !== STREET) delete o.tile; } }
 const rectD = b => { let d = 1e9; for (const q of duo()) d = Math.min(d, hyp(Math.max(0, Math.abs(q.x - (b.x + b.w / 2) * T) - b.w * T / 2), Math.max(0, Math.abs(q.y - (b.y + b.h / 2) * T) - b.h * T / 2))); return d; };
 function buildingsTick(dt) {
   for (const b of buildings) {
@@ -420,7 +420,7 @@ const chased = p => { // which player this person cares about: whoever they can 
 function peopleTick(dt) {
   for (const p of people) { const q = chased(p); try { if (p.kind === 'cop' && split()) asCase(q, p.cs, () => personTick(p, dt)); else as(q, () => personTick(p, dt)); } catch (e) { oops(p.kind + ' ' + (p.ev || p.role || p.st || ''), e); strikeOut(p); } } // one broken person can't stop the city
   for (const p of people) if (p.sw > 0) p.sw -= dt * 4;
-  for (const p of people) for (const q of people) if (p !== q && !p.dead && !q.dead) { const dx = q.x - p.x, dy = q.y - p.y, d = dx * dx + dy * dy; if (d < 144 && d > .01) { const e = Math.sqrt(d), m = (12 - e) * .25; p.x -= dx / e * m; p.y -= dy / e * m; } }
+  for (const p of people) for (const q of people) if (p !== q && !p.dead && !q.dead && !p.ghost && !q.ghost) { const dx = q.x - p.x, dy = q.y - p.y, d = dx * dx + dy * dy; if (d < 144 && d > .01) { const e = Math.sqrt(d), m = (12 - e) * .25; p.x -= dx / e * m; p.y -= dy / e * m; } }
   people = people.filter(p => !p.gone);
   for (const w of duo()) if (people.reduce((n, p) => n + (p.kind === 'ped' && !p.b && (!MATE || hyp(p.x - w.x, p.y - w.y) < 1000)), 0) < (ALL.length > 2 ? 11 : 15) && R() < dt * 5) { const a = R() * TAU, r = viewOf(w) + 40 + R() * 300, x = w.x + Math.cos(a) * r, y = w.y + Math.sin(a) * r, tx = x / T | 0, ty = y / T | 0; if (inMap(tx, ty) && ground[idx(tx, ty)] === G.WALK && !solid[idx(tx, ty)] && !bmap[idx(tx, ty)] && allow[idx(tx, ty)] && !(MATE && seenBy(x, y, 20))) mkPed(x, y); }
 }
@@ -431,7 +431,7 @@ function personTick(p, dt) {
   const ox = p.x, oy = p.y, b = buildings[p.b];
   if (p.call > 0 && p.st !== 'up') { p.call -= dt; if (p.call <= 0) as(culprit(p), () => { if (b && !noPower(b)) alarm(b); else if (!holding()) { crime(14, p.at || p); hooks.both('Someone called the police.'); } }); }
   if (p.con) conAI(p, dt); else if (p.ev && evAI(p, dt, D)) { /* busy with something in the street */ } else if (p.kind === 'ped') pedAI(p, dt, D); else if (p.kind === 'clerk' || p.kind === 'res') clerkAI(p, dt, D, b); else if (p.kind === 'guard') guardAI(p, dt, D, b); else if (p.kind === 'pal') palAI(p, dt, D); else if (p.kind === 'gang') gangAI(p, dt, D); else if (p.kind === 'ally') allyAI(p, dt); else if (p.kind === 'dog') dogAI(p, dt, D, b); else copAI(p, dt, D);
-  if (BODS && !p.dead) bodyPush(p, 6); pushOut(p, 6.4, (s) => blocksWalk(s) && s !== S.DOOR); carPush(p, 5); if (hyp(p.x - ox, p.y - oy) > .1) p.moved = time;
+  if (BODS && !p.dead) bodyPush(p, 6); if (SOLID.l.length && !p.dead && !p.free) bodyPush(p, 6, SOLID.l); pushOut(p, 6.4, (s) => blocksWalk(s) && s !== S.DOOR); carPush(p, 5); if (hyp(p.x - ox, p.y - oy) > .1) p.moved = time;
   if (p.kind === 'ped' && D > 1000 && p.ev !== 'fight') p.gone = 1; if (p.kind === 'cop' && !p.ev && (D > 1250 || (level() === 0 && D > viewOf(P) + 80))) p.gone = 1;
 }
 function pedAI(p, dt, D) {
@@ -495,7 +495,7 @@ function playerTick(dt) {
   else {
     const n = hyp(ix, iy) || 1; P.sprint = (TC.on || PAD.on ? TC.run : keys.shift) && (ix || iy) && P.stam > .02 && !P.spent && !P.aim; P.stam = clamp(P.stam + (P.sprint ? topIs('track') ? -.14 : -.2 : .3) * dt, 0, 1); if (P.stam <= .03) P.spent = 1; if (P.stam > .35) P.spent = 0;
     const sp = (P.sprint ? 112 : TC.on || PAD.on ? 60 * clamp(TC.mag * 1.5, .3, 1) : 60) * (1 - [0, .04, .13][st.bags.length]) * (mini ? 0 : 1) * (P.aim ? .65 : 1) * (P.held && P.cuff > .06 ? .22 : 1); P.vx = lerp(P.vx || 0, ix / n * sp, Math.min(1, dt * 12)); P.vy = lerp(P.vy || 0, iy / n * sp, Math.min(1, dt * 12));
-    P.x += P.vx * dt; P.y += P.vy * dt; P.walk += hyp(P.vx, P.vy) * dt; for (const p of props) if (!p.down && Math.abs(p.x - P.x) < 12 && Math.abs(p.y - P.y) < 12) { const dx = P.x - p.x, dy = P.y - p.y, d = hyp(dx, dy) || 1; if (d < 11) { P.x = p.x + dx / d * 11; P.y = p.y + dy / d * 11; } } offBlocks(P, 6.8); if (BODS) bodyPush(P, 6.8); pushOut(P, 6.8, blocksWalk); carPush(P, 6);
+    P.x += P.vx * dt; P.y += P.vy * dt; P.walk += hyp(P.vx, P.vy) * dt; for (const p of props) if (!p.down && Math.abs(p.x - P.x) < 12 && Math.abs(p.y - P.y) < 12) { const dx = P.x - p.x, dy = P.y - p.y, d = hyp(dx, dy) || 1; if (d < 11) { P.x = p.x + dx / d * 11; P.y = p.y + dy / d * 11; } } offBlocks(P, 6.8); if (BODS) bodyPush(P, 6.8); if (SOLID.l.length) bodyPush(P, 6.8, SOLID.l); pushOut(P, 6.8, blocksWalk); carPush(P, 6);
   }
   aimTick(dt);
   const g = G0(); burstTick(dt, g); if (P.reload > 0 && (P.reload -= dt) <= 0) { const need = Math.min(g.mag - (st.mags[g.id] || 0), st.ammo[g.id]); st.mags[g.id] = (st.mags[g.id] || 0) + need; st.ammo[g.id] -= need; }
@@ -552,8 +552,8 @@ function finish(a) {
 }
 function miniTick(dt) { // safe dial: hit F while the needle is in the red
   const m = mini; if (m.k === 'fish') { fishTick(dt, m); return; } if (m.k === 'pick') { pickTick(dt, m); return; } if (m.k === 'lift') { liftTick(dt, m); return; } if (m.k === 'code') { codeTick(dt, m); return; } if (hyp(m.o.x - P.x, m.o.y - P.y) > 40 || keys.escape) { mini = null; return; }
-  m.p += m.d * dt * (.85 + m.hits * .3); if (m.p > 1) { m.p = 1; m.d = -1; } if (m.p < 0) { m.p = 0; m.d = 1; } m.f = Math.max(0, (m.f || 0) - dt * 3);
-  if (m.tap || (keys.e && !keys.eUsed)) { m.tap = 0; keys.eUsed = 1; if (Math.abs(m.p - m.z) < m.w) { m.hits++; m.f = 1; m.good = 1; snd.play('up'); m.z = .15 + R() * .7; if (m.hits >= (m.need || 3)) { mini = null; if (m.vault) { openVault(); return; } m.o.open = 1; NET.obj(m.o); snd.play('door'); hooks.toast('It’s open. Tap F to clean it out.'); } } else { m.hits = Math.max(0, m.hits - 1); m.f = 1; m.good = 0; snd.play('thud'); noise(P.x, P.y, 130); } }
+  m.p += m.d * dt * (.85 + m.hits * .3) * (m.v || 1); if (m.p > 1) { m.p = 1; m.d = -1; } if (m.p < 0) { m.p = 0; m.d = 1; } m.f = Math.max(0, (m.f || 0) - dt * 3);
+  if (m.tap || (keys.e && !keys.eUsed)) { m.tap = 0; keys.eUsed = 1; if (Math.abs(m.p - m.z) < m.w) { m.hits++; m.f = 1; m.good = 1; snd.play('up'); m.z = .15 + R() * .7; if (m.hits >= (m.need || 3)) { mini = null; if (m.done) { m.done(); return; } if (m.vault) { openVault(); return; } m.o.open = 1; NET.obj(m.o); snd.play('door'); hooks.toast('It’s open. Tap F to clean it out.'); } } else { m.hits = Math.max(0, m.hits - 1); m.f = 1; m.good = 0; snd.play('thud'); noise(P.x, P.y, 130); } }
 }
 /* ---------- one step of everything ---------- */
 let louNews = () => { }; // Late Lou hears about what you did

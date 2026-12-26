@@ -3,14 +3,20 @@
 // Where things are comes from the save's seed, so two players online see them in the same place.
 'use strict';
 const SU = { t: 0, mk: 0, mkS: 0, mkB: 0, tp: 0, ts: 0, tw: 0, tb: 0, cl: 0, cg: 0, key: '', at: {} };
-const suReset = () => Object.assign(SU, { t: 0, mk: 0, mkS: 0, mkB: 0, tp: 0, ts: 0, tw: 0, tb: 0, cl: 0, cg: 0, key: '', at: {} });
+const suReset = () => Object.assign(SU, { s2: {}, t0: time, t: 0, mk: 0, mkS: 0, mkB: 0, tp: 0, ts: 0, tw: 0, tb: 0, cl: 0, cg: 0, key: '', at: {} });
 const suBase = () => { const J = st.job; return J && JOBS[J.id] && (J.s === 'prep' || J.s === 'ready') ? JOBS[J.id].setups.filter(q => !(J.p || {})[q.id]) : []; }, suOn = () => [...suBase(), ...workOn()], suGet = id => suOn().find(q => q.id === id), CUTT = 90;
 function suSpot(n, off, min = 700, max = 3000, from) { // a spot along a street in the open part of town, not too close to home
   const s0 = (st.seed || 1) + (didOf(jobId()).n || 0) * 131 + Object.keys(JOBS).indexOf(jobId()) * 17, o = from || (H.b ? { x: H.cx, y: H.cy } : homeNow().park), hm = homeNow().park; let best = null, bs = 1e9;
-  for (let k = 0; k < 60; k++) { const m = mixN(s0 + n * 53, k), e = streets[m % streets.length]; if (!e || !edgeOpen(e) || e.len < 220) continue; const p = roadP(e, m & 1024 ? 1 : -1, e.len * (.3 + .4 * ((m >> 12) % 100) / 100), off), k0 = idx(p.x / T | 0, p.y / T | 0), D = hyp(p.x - o.x, p.y - o.y); if (!isOpenAt(p.x, p.y) || solid[k0] || bmap[k0] || doors.some(d => hyp(d.x - p.x, d.y - p.y) < 40)) continue; const w = (D < min ? (min - D) * 3 : D > max ? D - max : 0) + (hyp(p.x - hm.x, p.y - hm.y) < 420 ? 2000 : 0) + (blockTier[blockTile(p.x / T | 0, p.y / T | 0)] === st.hm ? 0 : 300); if (w < bs) { bs = w; best = { ...p, a: Math.atan2(p.ty, p.tx) }; if (w <= 0) break; } }
+  if (from && max < 2500) { // close to something: look at every piece of street around it
+    const l = []; let far = null, fw = 1e9; for (const e of streets) { if (!edgeOpen(e) || e.gone || e.len < 120) continue; const m0 = roadP(e, 1, e.len / 2, 0); if (hyp(m0.x - from.x, m0.y - from.y) < max + e.len / 2) l.push(e); }
+    for (let k = 0; l.length && k < 420; k++) { const m = mixN(s0 + n * 53, k), e = l[m % l.length], p = roadP(e, m & 1024 ? 1 : -1, 45 + (e.len - 90) * ((m >> 12) % 200) / 200, off), D = hyp(p.x - from.x, p.y - from.y), w = D < min ? min - D : D > max ? D - max : 0; if (w >= fw) continue; const k0 = idx(p.x / T | 0, p.y / T | 0); if (!isOpenAt(p.x, p.y) || solid[k0] || bmap[k0] || doors.some(q => hyp(q.x - p.x, q.y - p.y) < 40)) continue; fw = w; far = p; if (!w) break; }
+    if (far) return { ...far, a: Math.atan2(far.ty, far.tx) };
+  }
+  for (let k = 0; k < 60; k++) { const m = mixN(s0 + n * 53, k), e = streets[m % streets.length]; if (!e || !edgeOpen(e) || e.len < 220) continue; const p = roadP(e, m & 1024 ? 1 : -1, e.len * (.3 + .4 * ((m >> 12) % 100) / 100), off), k0 = idx(p.x / T | 0, p.y / T | 0), D = hyp(p.x - o.x, p.y - o.y); if (!isOpenAt(p.x, p.y) || solid[k0] || bmap[k0] || doors.some(d => hyp(d.x - p.x, d.y - p.y) < 40)) continue; const w = (D < min ? (min - D) * 3 : D > max ? D - max : 0) + (hyp(p.x - hm.x, p.y - hm.y) < 640 ? 2000 : 0) + (blockTier[blockTile(p.x / T | 0, p.y / T | 0)] === st.hm ? 0 : 300); if (w < bs) { bs = w; best = { ...p, a: Math.atan2(p.ty, p.tx) }; if (w <= 0) break; } }
   return best || { ...hm, a: 0 };
 }
-const suAt = id => { if (id === 'work') return WK.at; const k = jobId() + (didOf(jobId()).n || 0) + st.hm; if (SU.key !== k) { SU.key = k; SU.at = {}; } if (SU.at[id]) return SU.at[id]; const q = JOBS[jobId()].setups.find(z => z.id === id), i = JOBS[jobId()].setups.indexOf(q); return SU.at[id] = q.type === 'cut' ? (() => { const l = []; for (let j = 0; l.length < q.n && j < 40; j++) { const s = suSpot(i * 9 + j * 5 + 40, 62, 260, 900 + j * 25); if (!l.some(z => hyp(z.x - s.x, z.y - s.y) < 170) || j > 36) l.push(s); } return l; })() : q.type === 'fetch' ? suSpot(i * 9 + 5, 70, 600, 2200) : suSpot(i * 9 + 3, q.type === 'mark' ? 60 : LANE, 500, 2200); };
+const suKey = () => jobId() + (didOf(jobId()).n || 0) + st.hm + '/' + (H.b ? H.b.id : '') + '/' + st.seed;
+const suAt = id => { if (id === 'work') return WK.at; suAt0(); if (SU.at[id]) return SU.at[id]; const q = JOBS[jobId()].setups.find(z => z.id === id), i = JOBS[jobId()].setups.indexOf(q); return SU.at[id] = q.type === 'cut' ? (() => { const l = []; for (let j = 0; l.length < q.n && j < 40; j++) { const s = suSpot(i * 9 + j * 5 + 40, 62, 260, 900 + j * 25); if (!l.some(z => hyp(z.x - s.x, z.y - s.y) < 170) || j > 36) l.push(s); } return l; })() : q.type === 'fetch' ? suSpot(i * 9 + 5, 70, 600, 2200) : suSpot(i * 9 + 3, q.type === 'mark' ? 60 : LANE, 500, 2200); };
 const suCar = q => cars.find(c => c.type === q.car && !c.boom && !c.mine && (!q.col || c.col === q.col)), suMan = () => people.find(p => p.role === 'mark' && !p.dead);
 
 /* ---------- finishing one ---------- */
@@ -23,13 +29,13 @@ function suBanner(q) { snd.play('win'); hooks.stage(q.name, 'Done. ' + q.perk, 1
 
 /* ---------- every frame while you're getting ready ---------- */
 function setupsTick(dt) {
-  const l = suOn(); if (!l.length) return; SU.t -= dt; const beat = SU.t <= 0; if (beat) SU.t = .5;
+  if (JOBS[jobId()]) suAt0(); const l = suOn(); if (suOut.length) suOutTick(dt); SU.t -= dt; const beat = SU.t <= 0; if (beat) { SU.t = .5; prepClean(); } if (!l.length) return;
   for (const q of l) {
     if (q.type === 'fetch') { if (gearFor(q)) { setupDone(q.id); return; } if (beat && !NET.guest) crateGuards(q); }
     else if (q.type === 'steal') { if (beat && !NET.guest) rideOut(q); }
     else if (q.type === 'tail') { if (beat && !NET.guest) rideOut(q); tailTick(q, dt); }
     else if (q.type === 'mark') { if (beat && !NET.guest) markOut(q); markTick(q, dt); }
-    else if (q.type === 'cut') cutTick(q, dt);
+    else if (q.type === 'cut') cutTick(q, dt); else if (SUP[q.type]) safe('getting ready: ' + q.type, () => prepTick(q, dt, beat));
   }
 }
 /* a certain ride, driving around or parked somewhere */
@@ -76,15 +82,15 @@ function cutTick(q, dt) {
 /* ---------- things to press ---------- */
 function setupAct() {
   for (const q of suOn()) {
-    if (q.type === 'steal' && !q.side && P.car && P.car.type === q.car && !P.car.mine && !P.pass) { const g0 = geraldAt(); if (hyp(g0.x - P.x, g0.y - P.y) < 130) return { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to Gerald' }; }
-    if (P.car) continue; const s = suAt(q.id);
+    if (SUP[q.type]) { const a = prepAct(q); if (a) return a; } if ((q.type === 'steal' && !q.side || (SUP[q.type] || {}).ride) && P.car && P.car.type === q.car && (!q.col || P.car.col === q.col) && !P.car.mine && !P.pass) { const g0 = geraldAt(), nr = SUP[q.type] && SUP[q.type].ready && SUP[q.type].ready(q, suS(q)); if (hyp(g0.x - P.x, g0.y - P.y) < 130) return nr ? { k: 'heist', w: 'su2', q, su: q.id, x: P.x, y: P.y, hold: 0, label: nr, go() { } } : { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to Gerald' }; }
+    if (P.car || SUP[q.type]) continue; const s = suAt(q.id);
     if (q.type === 'fetch' && hyp(s.x - P.x, s.y - P.y) < 27) return { k: 'heist', w: 'crate', q, x: s.x, y: s.y, hold: 1.4, label: q.label ? q.label : q.gear === 'fake' ? 'Take the fake crown' : 'Take the ' + BLACK.find(b => b.id === q.gear).name.toLowerCase() };
     if (q.type === 'cut') for (const [i, b] of s.entries()) if (!(cutBits() & 1 << i) && hyp(b.x - P.x, b.y - P.y) < 26) return { k: 'heist', w: 'line', q, i, x: b.x, y: b.y, hold: 1.5, label: 'Break this box' };
     if (q.type === 'mark') { const p = suMan(); if (p && !(p.look > 0) && p.st !== 'run2' && hyp(p.x - P.x, p.y - P.y) < 27 && Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) > 1.5) return { k: 'heist', w: 'lift', q, x: p.x, y: p.y, hold: 1.5, label: 'Reach into his pocket' }; }
   } return null;
 }
 function setupDo(a) {
-  const q = a.q; if (!suGet(q.id)) return; if (a.w === 'ride') { const c = P.car, k = 1 - c.dent * .5; exitCar(true); unmake(z => z === c); if (q.side) workDone(k); else setupDone(q.id); }
+  const q = a.q; if (!suGet(q.id)) return; if (a.w === 'su2') { a.go(); return; } if (a.w === 'ride') { const c = P.car, k = 1 - c.dent * .5; exitCar(true); unmake(z => z === c); if (q.side) workDone(k); else setupDone(q.id); }
   else if (a.w === 'crate') { if (!q.only && (bmOf(q.gear) || {}).keep) st.gear[q.gear] = 1; snd.play('grab'); part(a.x, a.y, 10, { v: 80, c: '#b08a5a', r: 1.6, life: .5, k: 1 }); setupDone(q.id); }
   else if (a.w === 'line') { snd.play('zap', a.x, a.y); part(a.x, a.y, 16, { v: 120, c: '#ffd98a', r: 1.4, life: .5, k: 1 }); if (!cutBits()) { hooks.toast(CUTT + ' seconds before they fix it. Go.'); hooks.others('broke the first box. ' + CUTT + ' seconds to get the rest.'); } setJob({ c: cutBits() | 1 << a.i }); if (copEyes()) crime(8); }
   else if (a.w === 'lift') liftDone(q);
@@ -94,22 +100,27 @@ function setupMarks() {
   const o = [], add = (p, l, q) => { if (p && isOpenAt(p.x, p.y)) o.push({ x: p.x, y: p.y, c: q.side ? '#ffd24a' : '#ff6a58', l, job: q.side ? 0 : 1, su: q.id }); };
   for (const q of suOn()) {
     if (q.type === 'case') { if (H.b) add({ x: H.front.x, y: H.front.y + 26 }, 'Look around ' + jobNow().short, q); } else if (q.type === 'fetch') { add(suAt(q.id), q.side ? q.name : q.only ? q.mk || 'The fake crown' : 'A crate of ' + (q.gear === 'nvg' ? 'night vision' : q.gear === 'drill' ? 'drills' : q.gear === 'charges' ? 'charges' : 'lock picks'), q); }
+    else if (SUP[q.type]) { const c = SUP[q.type].ride && suCar(q), own = c && duo().some(z => z.car === c), l = SUP[q.type].marks && SUP[q.type].marks(q, suS(q)); if (l && !(own && !(SUP[q.type].ready && SUP[q.type].ready(q, suS(q))))) for (const [p, n] of l) add(p, n, q); else if (own) add(geraldAt(), 'Bring it to Gerald', q); else if (SUP[q.type].ride) add(c || suAt(q.id), q.mk || CARS[q.car].name, q); }
     else if (q.type === 'steal') { const c = suCar(q), g0 = geraldAt(); if (c && duo().some(z => z.car === c)) add(q.side ? buyerOf(work().on.by) : g0, 'Bring it to ' + (q.side ? buyerOf(work().on.by).name : 'Gerald'), q); else add(c || suAt(q.id), q.side ? q.name : CARS[q.car].name, q); }
     else if (q.type === 'tail') add(suCar(q) || suAt(q.id), 'The money truck', q); else if (q.type === 'mark') add(suMan() || suAt(q.id), q.who, q); else if (q.type === 'cut') suAt(q.id).forEach((b, i) => { if (!(cutBits() & 1 << i)) add(b, q.name, q); });
   } return [...o, ...workMarks()];
 }
 /* ---------- drawing ---------- */
 function drawSetups(on) {
+  SOLID.n = []; prepOver(on);
   for (const q of suOn()) {
+    if (SUP[q.type]) { if (SUP[q.type].draw) safe('drawing ' + q.type, () => { g.save(); SUP[q.type].draw(q, suS(q), on); g.restore(); }); continue; }
     if (q.type === 'fetch') { const s = suAt(q.id); if (on(s.x, s.y, 30)) { const p = .5 + .5 * Math.sin(blink * 4); g.save(); g.translate(s.x, s.y); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(-10, -7, 24, 19); g.fillStyle = '#6b5433'; g.fillRect(-12, -10, 24, 19); g.fillStyle = '#8a6f47'; g.fillRect(-12, -10, 24, 3); g.strokeStyle = '#3f311d'; g.lineWidth = 1.2; g.strokeRect(-12, -10, 24, 19); g.beginPath(); g.moveTo(-12, -10); g.lineTo(12, 9); g.moveTo(12, -10); g.lineTo(-12, 9); g.stroke(); g.strokeStyle = `rgba(255,140,90,${.4 + p * .5})`; g.lineWidth = 1.8; g.strokeRect(-14.5, -12.5, 29, 24); g.restore(); } }
     else if (q.type === 'cut') suAt(q.id).forEach((b, i) => { if (!on(b.x, b.y, 24)) return; const off = cutBits() & 1 << i; g.save(); g.translate(b.x, b.y); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(-6, -5, 16, 14); g.fillStyle = '#3d5a4c'; g.fillRect(-8, -8, 16, 14); g.fillStyle = '#56796a'; g.fillRect(-8, -8, 16, 3); g.fillStyle = off ? '#1b1b1d' : '#7fe0a0'; g.fillRect(-5, -2, 3, 2); g.fillRect(-1, -2, 3, 2); if (off) { if (R() < .06) part(b.x, b.y, 2, { v: 50, c: '#ffd98a', r: 1, life: .3, k: 1 }); } else { g.strokeStyle = `rgba(255,140,90,${.45 + Math.sin(blink * 4) * .35})`; g.lineWidth = 1.8; g.strokeRect(-10.5, -10.5, 21, 19); } g.restore(); });
     else if (q.type === 'mark') { const p = suMan(); if (p && on(p.x, p.y, 30)) { g.strokeStyle = `rgba(255,140,90,${.5 + Math.sin(blink * 4) * .35})`; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.beginPath(); g.arc(p.x, p.y, 15, 0, TAU); g.stroke(); g.setLineDash([]); } }
     else if (q.type === 'steal' || q.type === 'tail') { const c = suCar(q); if (c && c !== P.car && on(c.x, c.y, 50)) { g.strokeStyle = `rgba(255,140,90,${.5 + Math.sin(blink * 4) * .35})`; g.lineWidth = 2; g.setLineDash([8, 6]); g.lineDashOffset = -blink * 14; g.beginPath(); g.ellipse(c.x, c.y, c.L * .72, c.L * .72, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; } }
   }
+  SOLID.l = SOLID.n;
 }
 const barHud = (F, y, k, col, s) => { const w = 220, x = view.w / 2 - w / 2; g.textAlign = 'center'; g.fillStyle = 'rgba(14,13,16,.85)'; g.fillRect(x - 3, y - 3, w + 6, 15); g.fillStyle = col; g.fillRect(x, y, w * clamp(k, 0, 1), 9); tx2(s, view.w / 2, y - 9, F(19), '#f3ead4'); };
 function setupHud(F) {
   for (const q of suOn()) {
+    if (SUP[q.type]) { if (SUP[q.type].hud) safe('hud ' + q.type, () => SUP[q.type].hud(q, suS(q), F)); continue; }
     if (q.type === 'tail' && SU.td && SU.td < 900 && P.car) { const D = SU.td, s = SU.tw > 0 ? 'They’re watching you. Back off' : D < 135 ? 'Too close' : D > 470 ? 'You’re losing it' : 'Good, stay there'; barHud(F, 96, SU.tp, D < 135 || SU.tw > 0 ? '#ff5a44' : D > 470 ? '#e8c14f' : '#9fe08a', s); if (SU.ts > .03) { g.fillStyle = '#ff5a44'; g.fillRect(view.w / 2 - 110, 110, 220 * Math.min(1, SU.ts), 4); } return; }
     if (q.type === 'cut' && SU.cl > 0) { barHud(F, 96, SU.cl / CUTT, SU.cl < 20 ? '#ff5a44' : '#e8c14f', cutN() + ' of ' + q.n + ' boxes, ' + Math.ceil(SU.cl) + ' seconds left'); return; }
     if (q.type === 'mark') { const p = suMan(); if (p && hyp(p.x - P.x, p.y - P.y) < 130) { const x = (p.x - cam.x) * cam.z + view.w / 2, y = (p.y - cam.y) * cam.z + view.h / 2; g.textAlign = 'center'; tx2(p.look > 0 || Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.15 ? 'He can see you' : 'Get right behind him', x, y - 52, F(18), p.look > 0 ? '#ff8a78' : '#f3ead4'); if (SU.ms > .02) { g.fillStyle = 'rgba(14,13,16,.8)'; g.fillRect(x - 42, y - 46, 84, 9); g.fillStyle = SU.ms > .6 ? '#ff4a38' : '#e8c14f'; g.fillRect(x - 40, y - 44, 80 * SU.ms, 5); } } }

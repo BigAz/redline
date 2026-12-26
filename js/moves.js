@@ -135,4 +135,4 @@ function drawDoorOpen(c, dt) { const d = c.dor; if (!d) return; d.t -= dt; if (d
 function drawFly(dt) { for (const f of FLY) { f.t += dt; if (f.t < 0) continue; const e = clamp(f.t / f.l, 0, 1), b = f.to || backOf(f.c, -5), h = Math.sin(e * Math.PI); bagPic(lerp(f.x, b.x, e), lerp(f.y, b.y, e) - h * 11, f.t * 9, 1 + h * .25); if (e >= 1) f.t = 9; } for (let i = FLY.length - 1; i >= 0; i--) if (FLY[i].t > 5) FLY.splice(i, 1); }
 
 /* ---------- every frame ---------- */
-function movesTick(dt) { pplHops(); ME.wk = handsNow(); if (ME.kick > 0) ME.kick = Math.max(0, ME.kick - dt * 3.400); for (const q of MATES) if (q.kick > 0) q.kick = Math.max(0, q.kick - dt * 3.400); hopTick(); safe('things you placed', placeTick); }
+function movesTick(dt) { pplHops(); ME.wk = handsNow(); if (ME.kick > 0) ME.kick = Math.max(0, ME.kick - dt * 3.400); for (const q of MATES) if (q.kick > 0) q.kick = Math.max(0, q.kick - dt * 3.400); hopTick(); }
