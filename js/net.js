@@ -3,7 +3,7 @@
 // car, aim and shooting, so nobody waits on the internet to see their own moves. Everybody finds the host
 // with a 4-letter room code through the free PeerJS server, then talks to the host directly. The host passes things on between friends.
 'use strict';
-const BUILD = 90; // everybody needs the same version of the game
+const BUILD = 91; // everybody needs the same version of the game
 const MAXP = 4, PCOL = ['#ff9a3c', '#5cc4ff', '#8fe06a', '#ff8ad0']; // the most players in one game, and everyone's color: the host, then whoever joins first, second and third
 const NETHZ = 30, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'redline-inner-city-', SITE = /github\.io$/.test(location.hostname) ? location.host + location.pathname.replace(/\/(index\.html)?$/, '') : 'bigaz.github.io/redline';
 const STS = ['idle', 'run', 'run2', 'up', 'dance', 'cower'], LOUD = new Set(['crash', 'smash', 'bump', 'cardoor', 'thud', 'door', 'boom', 'glass', 'cuffs', 'horn']);
@@ -227,7 +227,7 @@ case 'sh0': { const z = GUNS[e[10]] || {}, v = z.v || (z.blast ? 460 : 860); bul
   },
   mateStep(dt) {
     for (const m of MATES) { const n = m.n; if (!n) continue; m.swing = Math.max(0, m.swing - dt * 4); m.flash -= dt; m.a += angd(m.a, m.na) * (1 - Math.exp(-dt * 18)); if (m.car) { m.x = m.car.x; m.y = m.car.y; } else { const s = Math.min(this.ago(m.L, n.t), .14), x = n.x + n.vx * s, y = n.y + n.vy * s, k = hyp(x - m.x, y - m.y) > 120 ? 1 : 1 - Math.exp(-dt * 15); const ox = m.x, oy = m.y; m.x = lerp(m.x + n.vx * dt * (k < 1), x, k); m.y = lerp(m.y + n.vy * dt * (k < 1), y, k); m.walk += Math.min(6, hyp(m.x - ox, m.y - oy)); } }
-    if (ME.pass && ME.car && !MATES.some(m => m.car === ME.car && !m.pass)) { if ((this.noDrv = (this.noDrv || 0) + dt) > .05 + .3 * MATES.filter(m => m.car === ME.car && m.pid < (ME.pid || 0)).length) { const c = ME.car; this.noDrv = 0; ME.pass = 0; if (!mineCar(c)) this.take(c); hooks.toast('You’re driving now.'); } } else this.noDrv = 0; // the driver got out, so whoever is next takes the wheel
+    if (ME.pass && ME.car && !MATES.some(m => m.car === ME.car && !m.pass)) { if ((this.noDrv = (this.noDrv || 0) + dt) > .05 + .3 * MATES.filter(m => m.car === ME.car && m.pid < (ME.pid || 0)).length) { const c = ME.car; this.noDrv = 0; ME.pass = 0; seatFix(); if (!mineCar(c)) this.take(c); hooks.toast('You’re driving now.'); } } else this.noDrv = 0; // the driver got out, so whoever is next takes the wheel
   },
   take(c) { if (this.guest) { c.own = 1; c.taken = 1; c.ai = null; c.cop = c.patrol = c.block = 0; c.idle = 0; this.tell('tk', c.nid); } else { const o = this.pal(c.own); c.own = 0; c.taken = 1; if (o && o !== ME) this.to(o, 'yk', c.nid); } },
   crowd(dt) { // people, drawn a blink behind so they move smoothly

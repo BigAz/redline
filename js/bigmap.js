@@ -38,7 +38,7 @@ function bmPaint() {
     x.fillStyle = '#3a4230'; for (const n of rings) { x.beginPath(); x.arc(X(n.x / T), Y(n.y / T), ISLE / T * s, 0, TAU); x.fill(); }
     x.fillStyle = '#201e21'; x.strokeStyle = '#46424a'; x.lineWidth = Math.min(3, .5 * k); for (const b of buildings) if (b && b.y + b.h <= CITYH && b.x < BM.x + vw && b.x + b.w > BM.x && b.y < BM.y + vh && b.y + b.h > BM.y) { const l = x.lineWidth / 2; x.fillRect(X(b.x), Y(b.y), b.w * s, b.h * s); x.strokeRect(X(b.x) + l, Y(b.y) + l, b.w * s - l * 2, b.h * s - l * 2); }
     x.restore(); }
-  img(lockC); wxMap(x, (a, b) => [X(a), Y(b)]);
+  rainMap(x, (a, b) => [X(a / T), Y(b / T)], BM.x * T, BM.y * T, (BM.x + vw) * T, (BM.y + vh) * T); img(lockC); wxMap(x, (a, b) => [X(a), Y(b)]);
   if (gps.pts.length) { x.beginPath(); for (const p of gps.pts) x.lineTo(X(p.x / T), Y(p.y / T)); x.lineJoin = x.lineCap = 'round'; x.strokeStyle = 'rgba(20,10,24,.8)'; x.lineWidth = 11 * u; x.stroke(); x.strokeStyle = GPSC; x.lineWidth = 6 * u; x.stroke(); }
   x.textAlign = 'center'; for (const [n, i, q] of DISTRICTS) {
     const [a, b] = labAt(i, q, 3, 9), h = HOMES.findIndex(h => h.opens.includes(n)), shut = h > openTier(); x.font = F(30); x.fillStyle = shut ? 'rgba(243,234,212,.42)' : 'rgba(243,234,212,.75)'; x.fillText(n, X(a), Y(b));
@@ -49,6 +49,7 @@ function bmPaint() {
     const z = Math.min(1, d * s / 70); if (z <= .01) continue; const G = x.createLinearGradient(a, b, a + e * 70, b + f * 70); for (let i = 0; i <= 4; i++) G.addColorStop(i / 4, `rgba(0,0,0,${z * (1 - i / 4) ** 2})`); x.fillStyle = G; if (e) x.fillRect(e > 0 ? 0 : W - 70, 0, 70, H); else x.fillRect(0, f > 0 ? 0 : H - 70, W, 70);
   }
   x.globalCompositeOperation = 'source-over'; if (!deepAt(P)) { x.save(); x.translate(X(P.x / T), Y(P.y / T)); x.rotate(P.car ? P.car.a : P.a); x.scale(1.42 * u, 1.42 * u); x.fillStyle = '#fff'; x.strokeStyle = '#0d0c0e'; x.lineWidth = 2; x.beginPath(); x.moveTo(12, 0); x.lineTo(-8, -7); x.lineTo(-4, 0); x.lineTo(-8, 7); x.closePath(); x.stroke(); x.fill(); x.restore(); }
+  if (!deepAt(P)) { const z = W / 1000, s = wxWords() + ', ' + Math.round(CLD.temp) + '°F'; x.font = `700 ${27 * z}px "Saira Condensed","Arial Narrow",sans-serif`; x.textAlign = 'left'; const w = x.measureText(s).width; x.fillStyle = 'rgba(13,12,14,.82)'; rr(x, 14 * z, H - 58 * z, w + 32 * z, 44 * z, 8 * z); x.fill(); x.fillStyle = '#f3ead4'; x.fillText(s, 30 * z, H - 27 * z); x.textAlign = 'center'; }
   const g = bmGoal(); $('mzin').disabled = g.k >= BM.top - .01; $('mzout').disabled = $('mzme').disabled = g.k === 1; if (deepAt(P)) $('mzme').disabled = true;
 }
 function bmMarks(x, X, Y, u, F) { // the round icons, and their names wherever there's room

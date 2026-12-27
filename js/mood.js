@@ -19,8 +19,8 @@ const FURN = { c: ramp('#6f5238', '#d8d1c2'), s: ramp('#54432f', '#c4bfb2'), b: 
 const INWALL = ramp('#93897a', '#e6e3da');
 const mood = { sun: 0, wet: 1, night: 1 };
 function moodTick(dt) { // the weather where you are right now
-  const big = !titleish() && live(), s = titleish() ? 0 : sunAt(cam.x, cam.y) * (big ? .1 : 1) * (1 - .82 * wxA('fog') - .94 * wxA('storm') - .5 * wxA('snow')), far = Math.abs(s - mood.sun) > .5; mood.sun = far && mood.x !== undefined && hyp(cam.x - mood.x, cam.y - mood.y) > 700 ? s : lerp(mood.sun, s, 1 - Math.exp(-dt * .9)); mood.x = cam.x; mood.y = cam.y;
-  mood.wet = clamp(1 - mood.sun * 1.75, 0, big ? .45 : 1) * (1 + .55 * wxA('storm')) * (1 - .85 * wxA('fog')) * (1 - wxA('snow')); mood.night = nightNow() * (1 - .93 * mood.sun); // it never really gets dark in the good part of town, except on a big night
+  const ttl = titleish(), big = !ttl && live(), area = ttl ? 0 : sunAt(cam.x, cam.y) * (big ? .1 : 1), nt = nightNow(); airTick(dt); const s = ttl ? 0 : (1 - S1(.22, .74, CLD.c)) * lerp(1, area, Math.max(nt, .12)) * (big ? .1 : 1) * (1 - .82 * wxA('fog') - .94 * wxA('storm') - .5 * wxA('snow')), far = Math.abs(s - mood.sun) > .5; mood.sun = far && mood.x !== undefined && hyp(cam.x - mood.x, cam.y - mood.y) > 700 ? s : lerp(mood.sun, s, 1 - Math.exp(-dt * .9)); mood.x = cam.x; mood.y = cam.y;
+  mood.wet = ttl ? 1 : CLD.r * (1 + .55 * wxA('storm')); mood.area = mood.area === undefined || far ? area : lerp(mood.area, area, 1 - Math.exp(-dt * .9)); mood.night = nt * (1 - .93 * mood.area); // it never really gets dark in the good part of town, except on a big night
 }
 /* ---------- roofs ---------- */
 const FLATROOF = ['#dedbd2', '#c3c9cb', '#a9b7bd', '#d3c3a8', '#b7bfae', '#cdb9a8'], HOUSEROOF = ['#a5603f', '#5d6b75', '#b3794a', '#7b8a86', '#8d4f3c', '#6a6f7d'];

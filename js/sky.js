@@ -3,7 +3,7 @@
 'use strict';
 const SKY = { t: 24, k: 0, q: [], cut: null }; // k = how lit up the city is right now, 0 to 1. cut = where a close one knocked the street lights out
 function strike(d, seed) { // d: 0 is right on top of you, 1 is miles away
-  if (titleish() || mood.wet < .35 || deepAt(ME)) return; const r = n => h2(seed, n, 7); SKY.q.push({ t: 0, d, seed, boom: 0, on: [0, .09 + r(3) * .07, .24 + r(4) * .16], amp: [1, .55 + r(5) * .3, .85 * (r(6) > .35 ? 1 : 0)] });
+  if (titleish() || mood.wet < .62 || deepAt(ME)) return; const r = n => h2(seed, n, 7); SKY.q.push({ t: 0, d, seed, boom: 0, on: [0, .09 + r(3) * .07, .24 + r(4) * .16], amp: [1, .55 + r(5) * .3, .85 * (r(6) > .35 ? 1 : 0)] });
   if (d < .24) SKY.cut = { x: cam.x + (r(1) - .5) * 700, y: cam.y + (r(2) - .5) * 460, t: 2.6 };
 }
 function skyTick(dt) {
