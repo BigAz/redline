@@ -158,6 +158,7 @@ The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutar
 | F at a car | Get in or out |
 | E | Use, buy, sell, stow bags |
 | Shift | Run |
+| Z | Sneak on foot. Press it again to stop, or run |
 | Right click or C (hold) | Aim. The camera slides out ahead of you and your shots are tighter, but you can't see beside you, and you walk slower |
 | Space in a car | Handbrake |
 | 1 to 5, Q | Switch weapons. 1 is melee, press it again to swap |
@@ -218,6 +219,27 @@ Pick something up to look at it.
 - **The GPS turns off by itself** when you get to your pin or the place you picked. It stays on during a heist, for setups and when you follow a friend.
 - **Chromebook mode** (Pause, then Options) makes the game run smoother on a slow computer. It's on by itself on a Chromebook, and you can turn it on anywhere. The city is painted a little softer, the words, dials and map stay sharp, and the game watches how smooth it runs and picks the size by itself. Nothing in the game itself changes, and friends online don't need the same setting.
 - **If something breaks**, the game skips the broken thing and keeps going, so the picture doesn't freeze. Pause, then Options shows a line you can copy that says what broke. If the browser drops the picture because it ran out of graphics memory, the game loads your save again by itself.
+
+## Alarms, witnesses and sneaking
+**Sirens only go off where there's an alarm box.** It's a gray box on the outside wall, a few steps from a door, with ALARM under it when you get close. Better neighborhoods have more of them, and it's always the same buildings, so you can learn which ones. Trailers never have one.
+
+- Break a window, force a door or drive through the wall and the siren goes off, the box flashes and the cops come. A clerk, a guard or a camera that sees you can set it off too.
+- **Cut the wires first.** Walk up to the box and tap F each time the spark is in the green. Three slips and it goes off. After that, doors and windows are safe to break.
+- Picking a lock doesn't set it off. A signal jammer blocks the box, the cameras and every phone call for 75 seconds.
+- Already ringing? Rip it off the wall. The cops are still on their way, but the noise stops.
+
+**No box means somebody has to see you.** People look where they're facing. If somebody gets a good look at you breaking in, stealing, hurting somebody, shooting or taking a car, a ring fills up over their head and then they pick up the phone. You have about five seconds to stop them: point a gun at them, knock them out or get them out of the way. If nobody gets through, nobody comes. Ten people calling about the same thing counts once.
+
+**Bodies get found.** Anybody who walks by a body, or somebody you knocked out, calls it in. So drag them out of sight (E next to them).
+
+**Sneaking (Z).** You're quiet, and people see you from about half as far. You can also see where everybody's looking. The ring around you is green when you're hidden, yellow when somebody's getting suspicious and red when they've seen you.
+
+- Get behind somebody and hold E to knock them out. They're out for about a minute and a half, and then they wake up and call. Somebody with their hands up works from any side.
+- Prying a door with a crowbar is much quieter while you sneak. So is breaking things open, but it takes longer.
+- Noise doesn't call the cops. It makes people come and look. Walking makes a little noise inside, and running makes a lot.
+- The dark hides you, and so does fog. Under a streetlight you're easy to see.
+- **At night, look at the windows.** Lights on means somebody's up. Dark means they're asleep, or nobody's home. Wake them up and they'll come looking for you.
+- In a store, the clerk lets you off once if you wander into the back.
 
 ## Bags
 Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them. Go down holding a bag and it stays where you fell, so you can go back for it. Get busted and the cops take it.
@@ -292,7 +314,7 @@ Some stores put in extra protection, and it changes every day. Tags next to the 
 | --- | --- | --- |
 | Keypad door | Locks the back room | A code cracker, or point a gun at the clerk until they tell you the code |
 | Steel door | Locks the back room, and you can't kick it in | A breaching charge, or a rocket |
-| Cameras | Set off the alarm if they see you robbing the place | A signal jammer on the alarm box outside |
+| Cameras | Set off the alarm if they see you robbing the place. With the wires cut, somebody is still watching the screen and calls it in | A signal jammer on the alarm box outside |
 | Dye packs | Turn the money pink, so it's worth a lot less | Dye cleaner |
 | Guard dog | Barks and bites | A steak. Loud noises scare it off for a bit |
 | Big delivery | Everything in there is worth more | Nothing to get past |
@@ -440,7 +462,7 @@ Cops try to arrest you first: they yell, tase and grab you. Tap F to break free.
 
 They drive along the streets, brake for corners, and send a second car around to cut you off. On foot they take different sides and watch the exits of a building. If you get out of sight they split up and search the way you were heading, so turn off after they lose sight of you.
 
-You can drive through shop and house windows and doors, but it's loud and it sets off the alarm.
+You can drive through shop and house windows and doors, but it's loud, and it sets off the alarm if there is one.
 
 ## Sound
 
@@ -471,6 +493,6 @@ The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rai
 **Voices:** everybody who talks is recorded with [ElevenLabs](https://elevenlabs.io).
 
 ## Tweaking it
-Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The store protections and one-time items are in `js/dark.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` and `js/prep.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, Chromebook mode in `js/lite.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, faces, homes) are in `js/looks.js`. What you can steal in each area, and the pictures of it, are in `js/goods.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The store protections and one-time items are in `js/dark.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` and `js/prep.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, Chromebook mode in `js/lite.js`, alarm boxes, witnesses and sneaking in `js/stealth.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, faces, homes) are in `js/looks.js`. What you can steal in each area, and the pictures of it, are in `js/goods.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 
 The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.

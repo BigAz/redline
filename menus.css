@@ -283,7 +283,7 @@ body.touch #pause{padding:8px 14px;gap:14px}#pause .side{gap:6px}#pause header{g
 .spin img.bk{animation:roll 5s ease-in-out infinite;width:78%;height:84%;margin:0 0 5% 18%;object-fit:contain;filter:drop-shadow(0 12px 14px rgba(0,0,0,.4))}@keyframes roll{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-1deg) translateY(-3px)}}.up.bk img{width:min(70%,440px)!important;transform:none!important}.bay.bk img{transform:translate(-50%,-50%)!important;width:min(92%,300px)!important}
 body.touch .spin img.bk{height:78%;margin:0 0 9% 20%}
 .row{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
-#tb-wear{right:280px;bottom:190px}
+#tb-wear{right:280px;bottom:190px}#tb-sneak{left:196px;bottom:14px}
 /* controller */
 body.pad,body.pad *{cursor:none!important}body.pad #touch{display:none!important}body.pad .screen button:focus,body.pad .screen input:focus{outline:3px solid #fff6e4!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(10,9,12,.75),0 0 22px rgba(255,246,228,.35)}
 kbd.pc{border-radius:50%!important;width:25px;height:25px;min-width:25px!important;padding:0!important;display:inline-grid!important;place-items:center;font:800 16px/1 var(--cond,"Saira Condensed",sans-serif)!important;color:#14141a;box-shadow:0 2px 0 rgba(0,0,0,.45)}kbd.px0{background:#7cc651}kbd.px1{background:#e2493b}kbd.px2{background:#3f9be8}kbd.px3{background:#f2bf2c}kbd.pn0,kbd.pn1,kbd.pn2,kbd.pn3{background:#e9e2d2}

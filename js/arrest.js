@@ -53,7 +53,7 @@ function forget() { // nobody remembers your face, your car, or the place you ju
   const all = !split() || others().every(q => inOn(q) || heatOf(root(q.cs)) <= 0), mine = o => all || !o.who || o.who === P; if (!split()) NET.ev('fg'); else for (const q of MATES) if (q === P || inOn(q)) NET.evTo(q, 'fg');
   heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; lastLevel = 0; force = 0; rammer = null; calmT = time + 45; P.cuff = P.strug = P.broke = P.stun = P.held = P.freeT = 0;
   for (const c of cars) if (all || c === P.car) { c.hot = 0; c.spot0 = 0; }
-  for (const p of people) if (mine(p)) { p.call = 0; p.at = null; p.told = 0; p.warn = p.zap = 0; if (p.kind === 'guard') p.mad = p.sus = 0; else if (p.kind !== 'cop' && (p.st === 'run' || p.st === 'run2' || p.st === 'up')) p.st = 'idle'; }
+  if (all) REP.length = 0; for (const p of people) if (bodyBad(p) && mine({ who: p.byWho })) p.found = 1; for (const p of people) if (mine(p)) { p.call = p.carN = p.warned = 0; p.at = null; p.told = 0; p.warn = p.zap = p.sus = 0; p.inv = null; if (p.kind === 'guard') { p.mad = p.sus = 0; p.back = 1; } else if (p.kind !== 'cop' && (p.st === 'run' || p.st === 'run2' || p.st === 'up')) p.st = 'idle'; }
   for (const b of buildings) if (b && (b.hot || b.alarm > 0) && mine(b)) { b.hit = 1; b.hot = b.alarm = b.trespass = 0; }
 }
 function backToCar(p, dt) { // chase is over: walk back to the car and go
@@ -74,7 +74,7 @@ function ramDoor(d, c, sp) {
   NET.ev('dd', d.id, d.a, d.bits.map(q => q.map(v => Math.round(v * 100) / 100))); for (const k of d.tiles) solid[k] = S.OPEN; part(d.x, d.y, 16, { v: 150, a: d.a, arc: 1.8, c: '#8a6a48', r: 2.2, life: .7, k: 1 }); snd.play('smash', d.x, d.y); ramHit(c, sp, .82, 6); if (c === P.car) ramIn(b); return true;
 }
 function ramHit(c, sp, k, d) { c.vx *= k; c.vy *= k; hurtCar(c, d + sp * .012); if (c === P.car) cam.shake = Math.max(cam.shake, 7); }
-function ramIn(b) { b.trespass = 1; b_hot(b); noise(P.x, P.y, 260); if (b.safe) return; if (/^(house|villa|trailer)/.test(b.plan)) { if (heat <= 0 || copEyes()) { crime(12); if (!holding()) hooks.toast('The whole street heard that. Somebody called the police.'); } } else if (b.den) { for (const p of people) if (p.den === b.den && !p.dead) { p.mad = 1; p.madT = time + 14; } } else alarm(b); }
+function ramIn(b) { b.trespass = 1; b_hot(b, 320); noise(P.x, P.y, 260); if (b.safe) return; if (!oldWay(b)) { b.hit = 1; doBad('ram', 16, 2); tripBox(b, 'You drove right through it. The alarm’s going off.'); } else if (b.den) { for (const p of people) if (p.den === b.den && !p.dead) { p.mad = 1; p.madT = time + 14; } } else if (oldWay(b)) alarm(b); }
 function ramCase(k, c, sp) { // hit a glass case or a register and it pops open
   if (c !== P.car || sp < 70) return; const o = objects.find(o => !o.got && !o.cracked && !o.tile && idx(o.x / T | 0, o.y / T | 0) === k); if (!o || buildings[o.b].home || buildings[o.b].safe || !LOOT[o.t].smash || LOOT[o.t].crack) return;
   o.cracked = 1; o.touched = 1; NET.obj(o); snd.play(o.t === 'C' ? 'glass' : 'cash', o.x, o.y); part(o.x, o.y, 9, { v: 90, c: o.t === 'C' ? '#bfe0e4' : '#b08a5a', r: 1.5, life: .5, k: 1 });
