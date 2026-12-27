@@ -30,7 +30,7 @@ async function tapeAdd(files) {
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
   TAPE.busy = 0; $('tadd').disabled = false; const pn = $('p-opt'); pn.scrollTop += ($('tape').getBoundingClientRect().top - pn.getBoundingClientRect().top) / (window.FIT ? FIT.k : 1); if (first && n && !NET.live) setStation(STATIONS.indexOf(TAPE.S));
-  tapeSay([n ? (n === 1 ? 'Got it.' : 'Got all ' + n + '.') + ' Get in a car and tune to 107.9.' : '', n && !kept ? 'This browser wouldn’t save them, so they’ll be gone when you close the game.' : '', bad.length ? 'Couldn’t read ' + bad.join(', ') + '.' : ''].filter(Boolean).join(' '));
+  tapeSay([n ? (n === 1 ? 'Got it.' : 'Got all ' + n + '.') + ' Get in a car or put headphones on, and tune to 107.9.' : '', n && !kept ? 'This browser wouldn’t save them, so they’ll be gone when you close the game.' : '', bad.length ? 'Couldn’t read ' + bad.join(', ') + '.' : ''].filter(Boolean).join(' '));
 }
 async function tapeCut(id) { const r = TAPE.l.find(q => q.id === id); if (!r) return; TAPE.l = TAPE.l.filter(q => q !== r); tapeSay(''); tapeSet(); try { await tapeDo('readwrite', s => s.delete(id)); } catch (e) { } if (r.u) setTimeout(() => URL.revokeObjectURL(r.u), 4000); }
 function drawTape() {

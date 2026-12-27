@@ -1,4 +1,4 @@
-// REDLINE - the car radio. X and Z change the station. Everybody in the same car hears the same song at the same moment.
+// REDLINE - the radio, in the car and in your headphones (phones.js). X and Z change the station. Everybody in the same car hears the same song at the same moment.
 // To add a song: put the mp3 in music/ and add a line to a station below: ['file.mp3', 'What it's called', how many seconds long].
 // The first station is Late Lou. He only talks to you while you're tuned in to him.
 'use strict';
@@ -21,18 +21,18 @@ function setStation(i, told) {
   snd.play('static'); TUNER.show = 3.4; TUNER.v = 0; drawTuner(); if (!told && NET.live && ME.car) NET.all('rs', i, ME.car.nid);
 }
 function radioTick(dt, on) {
-  const c = on ? ME.car : null; if (c !== TUNER.car && TUNER.back !== undefined) { TUNER.i = TUNER.back; TUNER.back = undefined; } /* your friend had their own songs on. Back to what you had */ const S = STATIONS[TUNER.i]; if (c !== TUNER.car) { TUNER.car = c; if (c) TUNER.show = Math.max(TUNER.show, 2.6); drawTuner(); }
+  const c = on ? ME.car : null, w = c || (on && phonesOn() ? 'ears' : null); if (w !== TUNER.car && TUNER.back !== undefined) { TUNER.i = TUNER.back; TUNER.back = undefined; } /* your friend had their own songs on. Back to what you had */ const S = STATIONS[TUNER.i]; if (w !== TUNER.car) { TUNER.car = w; if (w) TUNER.show = Math.max(TUNER.show, 2.6); drawTuner(); }
   if (c && st.played > 60 && !st.tips.tuner && quietNow() && !live() && !hunted()) { st.tips.tuner = 1; hooks.tip('Your car has a radio. X and Z change the station. Late Lou’s on 88.1.'); }
   if (NET.live && c && !ME.pass && (TUNER.tell -= dt) <= 0) { TUNER.tell = 2; for (const q of MATES) if (q.car === c) NET.to(q, 'rs', TUNER.i, c.nid); } // whoever just got in
-  const play = c && !S.talk && S.songs.length > 0 && !TL.hissing && !deepAt(ME) && !snd.scoring && !document.hidden, sq = play ? songNow() : null, want = play ? snd.vol * .62 * (sq.s[3] ? sq.s[3].g : 1) * (snd.talk ? .3 : 1) * (mode === 'play' ? 1 : .35) : 0; TUNER.v += (want - TUNER.v) * Math.min(1, dt * (want < TUNER.v ? 7 : 3)); const el = TUNER.el;
+  const play = w && !S.talk && S.songs.length > 0 && !TL.hissing && !deepAt(ME) && !snd.scoring && !document.hidden, sq = play ? songNow() : null, want = play ? snd.vol * .62 * (sq.s[3] ? sq.s[3].g : 1) * (snd.talk ? .3 : 1) * (mode === 'play' ? 1 : .35) : 0; TUNER.v += (want - TUNER.v) * Math.min(1, dt * (want < TUNER.v ? 7 : 3)); const el = TUNER.el;
   if (play) {
     const q = sq, from = q.at + (q.s[3] ? q.s[3].a : 0), e = el || (TUNER.el = Object.assign(tcBox(2) || new Audio(), { preload: 'auto' })); if (TUNER.src !== q.s[0]) { TUNER.src = q.s[0]; e.src = songSrc(q.s); e.currentTime = 0; TUNER.chk = 0; if (TUNER.song && TUNER.show <= 0) TUNER.show = 3; TUNER.song = q.s[1]; drawTuner(); } if (e.paused) { const p = e.play(); if (p) p.catch(() => { }); }
     if ((TUNER.chk -= dt) <= 0 && e.readyState > 0) { TUNER.chk = 2.5; if (Math.abs(e.currentTime - from) > 1.1 && q.at < q.s[2] - 1) e.currentTime = from; } e.volume = clamp(TUNER.v, 0, 1);
   } else if (el && !el.paused) { el.volume = clamp(TUNER.v, 0, 1); if (TUNER.v < .012) el.pause(); }
-  if (TUNER.show > 0) TUNER.show -= dt; $('tuner').classList.toggle('on', !!c && TUNER.show > 0 && !S.off && mode === 'play');
+  if (TUNER.show > 0) TUNER.show -= dt; $('tuner').classList.toggle('on', !!w && radioOn <= 0 && TUNER.show > 0 && !S.off && mode === 'play');
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && TUNER.el) TUNER.el.pause(); });
 function drawTuner() { // the dial on the dash
   const S = STATIONS[TUNER.i], X = f => 14 + (f - 87) / 21 * 292, q = songNow(); let h = ''; for (let f = 88; f <= 108; f += 2) h += `<path d="M${X(f).toFixed(1)} 13v${f % 4 ? 6 : 10}"/>`; let n = ''; for (let f = 88; f <= 108; f += 4) n += `<text x="${X(f).toFixed(1)}" y="35">${f}</text>`;
-  $('tuner').innerHTML = `<svg viewBox="0 0 320 42" aria-hidden="true"><g stroke="#b9ad92" stroke-width="1.6">${h}</g><g fill="#b9ad92" font-family="Saira Condensed,sans-serif" font-weight="600" font-size="12" text-anchor="middle">${n}</g>${STATIONS.map((s, i) => s.own && !s.songs.length && i !== TUNER.i ? '' : `<circle cx="${X(s.f).toFixed(1)}" cy="8" r="3" fill="${i === TUNER.i ? '#ff5a44' : '#7d745f'}"/>`).join('')}<path d="M${X(S.f).toFixed(1)} 4V40" stroke="#ff3b2a" stroke-width="2.6"/></svg><b>${S.n}<i>${S.f.toFixed(1)}</i></b><span>${q ? esc(q.s[1]) : S.own && ME && ME.pass ? 'Your friend’s own songs' : S.w}</span>`;
+  $('tuner').innerHTML = `<svg viewBox="0 0 320 42" aria-hidden="true"><g stroke="#b9ad92" stroke-width="1.6">${h}</g><g fill="#b9ad92" font-family="Saira Condensed,sans-serif" font-weight="600" font-size="12" text-anchor="middle">${n}</g>${STATIONS.map((s, i) => s.own && !s.songs.length && i !== TUNER.i ? '' : `<circle cx="${X(s.f).toFixed(1)}" cy="8" r="3" fill="${i === TUNER.i ? '#ff5a44' : '#7d745f'}"/>`).join('')}<path d="M${X(S.f).toFixed(1)} 4V40" stroke="#ff3b2a" stroke-width="2.6"/></svg><b>${phonesOn() && !(ME && ME.car) ? LOOK.icon('ears') : ''}${S.n}<i>${S.f.toFixed(1)}</i></b><span>${q ? esc(q.s[1]) : S.own && ME && ME.pass ? 'Your friend’s own songs' : S.w}</span>`;
 }

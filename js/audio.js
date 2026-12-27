@@ -97,7 +97,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
     wn.fire = null; let bd = 260; for (const c of cars) if (c.fire || c.boom && c.t > 25) { const d = Math.hypot(c.x - u.x, c.y - u.y); if (d < bd) { bd = d; wn.fire = { x: c.x, y: c.y, v: 1 }; } } for (const p of near.props || []) if (p.k === 'barrel' && !p.down) { const d = Math.hypot(p.x - u.x, p.y - u.y); if (d < bd * .7) { bd = d; wn.fire = { x: p.x, y: p.y, v: .4 }; } }
   }
   function world_(dt, on) { // everything you hear without anybody pressing a button
-    const u = you(), c = on ? u.car : null, inn = indoor, deep = on && deepAt(u), outd = (1 - inn * .86) * (deep ? 0 : 1), hush = snd.talk ? .6 : 1, quiet = on ? 1 : .5; if ((wn.t -= dt) < 0) { wn.t = .5; around(u); }
+    const u = you(), c = on ? u.car : null, inn = indoor, deep = on && deepAt(u), outd = (1 - inn * .86) * (deep ? 0 : 1), hush = (snd.talk ? .6 : 1) * (1 - .45 * (snd.ears || 0)), quiet = on ? 1 : .5; if ((wn.t -= dt) < 0) { wn.t = .5; around(u); }
     const wall = inn > .5 ? 620 : 18000, wet = mode === 'cut' ? CUT.rain : on ? mood.wet : .7, nite = on ? mood.night : 1;
     { const w = wet * (deep ? 0 : 1) * hush * quiet, st = w * .3 * (1 - inn * .82) * (c ? .4 : 1), cut = inn > .5 ? 900 : c ? 4200 : 18000; keep('rainl', 'rainl', st, 1, cut, -.85); keep('rainr', 'rainr', st, 1, cut, .85); keep('rainin', 'rainin', c ? 0 : w * .13 * inn); keep('raintin', 'raintin', c ? w * .15 * (1 - inn) : 0); } // the street, a roof over your head, and the roof of your car
     if (burst.t && A.currentTime - burst.t > .14) { hear('tail', { x: burst.x, y: burst.y }); burst.t = 0; }

@@ -427,7 +427,7 @@ function frame(dt) {
   for (const q of MATES) if (!q.car && on(q.x, q.y, 30)) { if (q.dead) q.fall = Math.min(1, (q.fall || 0) + dt * 3); person(g, q, { moving: hyp(q.vx, q.vy) > 12 && !q.dead }); }
   if (WATCH && on(ME.x, ME.y, 30)) { ME.fall = 1; person(g, ME, {}); } // that's you, on the floor
   if (!titleish() && !car) { if (P.dead) P.fall = Math.min(1, (P.fall || 0) + dt * 3); person(g, P, { moving: hyp(P.vx || 0, P.vy || 0) > 12 && !P.dead }); }
-  for (const k of pickups) if (k.k === 'bag' && flying(k)) drawBag(k); drawFly(dt); drawTook(dt); if (!titleish()) drawThrow();
+  for (const k of pickups) if (k.k === 'bag' && flying(k)) drawBag(k); if (!titleish()) drawNotes(); drawFly(dt); drawTook(dt); if (!titleish()) drawThrow();
   if (XT.smoke.length) drawSmoke(on);
   for (const p of parts) if (p.k !== 3 && on(p.x, p.y, 20)) { const a = 1 - p.t / p.life; g.globalAlpha = p.k === 2 ? a * .4 : a; g.fillStyle = p.c; if (p.k === 1) g.fillRect(p.x - p.r, p.y - p.r / 2, p.r * 2, p.r); else { g.beginPath(); g.arc(p.x, p.y, p.r + p.grow * p.t, 0, TAU); g.fill(); } } g.globalAlpha = 1;
   // tree tops lean away from the camera like the roofs do
@@ -544,7 +544,7 @@ function hud(dt) {
   }
   if (TO) g.restore();
   if (!WATCH) { // switch weapons and everything you're carrying slides in for a second
-    const key = P.gun + meleeNow().id + P.car; if (HUD.gun !== key) { if (HUD.gun !== undefined && HUD.car === P.car && HUD.st === st) HUD.gt = 1.5; HUD.gun = key; HUD.car = P.car; } HUD.gt = Math.max(0, (HUD.gt || 0) - dt); if (HUD.gt > 0 && !P.dead) { const l = carried(), a = clamp(Math.min(HUD.gt * 4, (1.5 - HUD.gt) * 9), 0, 1), cw = TO ? 96 : 128, pz = TO ? .75 : 1, X0 = Wd / 2 - l.length * cw / 2, Y = H - (SM ? 138 : TO ? 178 : radioOn > 0 && Wd > 1100 ? 196 : 104) + (1 - a) * 26; // above the radio if Lou's talking
+    const key = P.gun + meleeNow().id + P.car; if (HUD.gun !== key) { if (HUD.gun !== undefined && HUD.car === P.car && HUD.st === st) HUD.gt = 1.5; HUD.gun = key; HUD.car = P.car; } HUD.gt = Math.max(0, (HUD.gt || 0) - dt); if (HUD.gt > 0 && !P.dead) { const l = carried(), a = clamp(Math.min(HUD.gt * 4, (1.5 - HUD.gt) * 9), 0, 1), cw = TO ? 96 : 128, pz = TO ? .75 : 1, X0 = Wd / 2 - l.length * cw / 2, Y = H - (SM ? 138 : TO ? 178 : (radioOn > 0 || TUNER.show > 0 && phonesOn()) && Wd > 1100 ? 196 : 104) + (1 - a) * 26; // above the radio if Lou's talking
       g.save(); g.globalAlpha = a;
       l.forEach((q, i) => { const on = q.id === P.gun || (q.melee && P.gun === 'fists'), X = X0 + i * cw, im = q.melee ? pictOf('t' + meleeNow().id, () => LOOK.thing(meleeNow().id)) : gunPict(q.id); g.save(); g.translate(X, Y); g.transform(1, 0, -.12, 1, 0, 0); g.fillStyle = on ? 'rgba(243,234,212,.95)' : 'rgba(14,13,16,.84)'; g.fillRect(3, 0, cw - 6, 72 * pz); if (on) { g.fillStyle = '#e0382a'; g.fillRect(3, 72 * pz - 4, cw - 6, 4); } g.restore(); if (im) { const k = Math.min((cw - 34 * pz) / im.vw, 40 * pz / im.vh); g.drawImage(im.cv, X + cw / 2 - im.vw * k / 2 - 2, Y + 27 * pz - im.vh * k / 2, im.vw * k, im.vh * k); } g.textAlign = 'left'; g.font = F(17 * pz, 800); g.fillStyle = on ? '#17161a' : '#e8c14f'; if (!TO) g.fillText(i + 1, X + 10, Y + 18); g.textAlign = 'center'; g.font = F(TO ? 13.5 : 16, 700); g.fillStyle = on ? '#17161a' : '#e8dfc9'; g.fillText(q.melee ? meleeNow().name : q.name, X + cw / 2 - 4, Y + 62 * pz + (TO ? 1 : 0)); }); g.restore(); } }
   // minimap
