@@ -156,7 +156,7 @@ Every chapter opens with a short one when you move into the new place, and there
 - **Online,** everybody watches at the same time, down to the same line. The city holds still until it's over, and then you're right back where you were. If somebody's being chased, it waits for them (45 seconds at most), and it never starts in the middle of a heist or a race. Skipping takes everybody: the button shows how many of you want to. The opening waits for your first friend to join.
 - **The talks are for everybody too.** Online, when one of you talks to Gerald about a job, or one of the big story talks comes up, all of you see and hear it at the same time. It goes on by itself after each line, or sooner if everybody presses Next. The menu after it is only for whoever started the talk.
 
-Everybody in them is painted with light and shadow, and the faces up close blink and move their mouths. A scene waits until its pictures are ready, so nothing pops in late.
+They are drawn in the same flat style as the rest of the game. People ease from one pose into the next, and a scene waits until its pictures are ready, so nothing jumps or pops in late.
 
 The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutart.js`, and `js/cutscene.js` plays them.
 
