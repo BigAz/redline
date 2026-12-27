@@ -131,11 +131,11 @@ function heistGoal() { // what the corner of the screen says during a job: a tit
   const N = nightNowPh(); return N ? [N.t, N.x ? N.x() : ''] : null;
 }
 const jobMarks = () => { // where to go, for the map and the GPS
-  const J = job(); if (!J || J.s === 'done' || J.s === 'prep') return setupMarks(); if (J.s === 'ready' && jobId() === 'prison') return []; if (J.s === 'ready') return [{ ...geraldAt(), c: '#f0a35a', l: 'Gerald', job: 1, low: 1 }, ...setupMarks()]; const N = nightNowPh(), a0 = N && N.at && N.at(), a = a0 && deepAt(a0) && !deepAt(P) ? { ...(linkTo(a0) || opDoor()), l: a0.l } : a0; return a ? [{ x: a.x, y: a.y, c: '#ff6a58', l: a.l || jobNow().short, job: 1 }] : [];
+  const J = job(); if (!J || J.s === 'done' || J.s === 'prep') return setupMarks(); if (J.s === 'ready' && jobId() === 'prison') return []; if (J.s === 'ready') return [{ ...geraldAt(), c: '#f0a35a', l: 'Gerald', job: 1, low: 1 }, ...setupMarks()]; const N = nightNowPh(), a0 = N && N.at && N.at(), a = a0 && deepAt(a0) && !deepAt(P) ? { ...(linkTo(a0) || opDoor()), l: a0.l } : a0; return a ? [{ x: a.x, y: a.y, c: '#ff6a58', l: a.l || jobNow().short, job: 1, pic: jobId() }] : [];
 };
 
 /* ---------- drawing ---------- */
-function drawHeist(on) { for (const id in SITES) if (SITES[id] && SITES[id].b) drawSite(on, SITES[id]); drawWaysDown(on); drawFloorLife(on); drawFloorCams(on); drawSetups(on); if (casing()) drawCase(on); drawTorches(on, mood.night); drawWork(on); drawStreet(on); drawRace(on); HUNT.draw(on); if (live()) drawNight(on); }
+function drawHeist(on) { for (const id in SITES) if (SITES[id] && SITES[id].b) drawSite(on, SITES[id]); drawWaysDown(on); safe('ways', () => { drawOutside(on); drawGarage(on); drawFloorWays(deepAt(P) ? buildings[bAt(P.x, P.y)] : null, on); }); drawFloorLife(on); drawFloorCams(on); drawSetups(on); if (casing()) drawCase(on); drawTorches(on, mood.night); drawWork(on); drawStreet(on); drawRace(on); HUNT.draw(on); if (live()) drawNight(on); }
 function drawSite(on, Z) {
   if (!on(Z.cx, Z.cy, 420)) return; const J = job() && jobId() === Z.id ? st.job : null, s = J ? J.s : '', f = (J && J.f) || {}, off = J ? jobRun().off || [] : [];
   Z.cams.forEach((c, i) => { const a = camA(c, i), hot = s === 'live' && !camOff(i) && !jobRun().alarm; if (hot) { g.beginPath(); g.moveTo(c.x, c.y); for (let k = 0; k <= 10; k++) { const q = a - CAMW + k / 10 * CAMW * 2, d = ray(c.x, c.y, Math.cos(q), Math.sin(q), CAMR, isOpaque); g.lineTo(c.x + Math.cos(q) * d, c.y + Math.sin(q) * d); } g.closePath(); g.fillStyle = `rgba(255,70,50,${.16 + H.seen * .2})`; g.fill(); g.strokeStyle = 'rgba(255,90,70,.4)'; g.lineWidth = .8; g.stroke(); }

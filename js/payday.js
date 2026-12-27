@@ -15,7 +15,7 @@ function winPrize(id) { // it's in the save, so it shows up wherever it belongs
 }
 const PRIZECAR = { train: ['iron', '#23272b'], casino: ['limo', '#8a1420'], movie: ['stunt', '#e07a1f'], airport: ['jet', '#dfe5ea'] }, hasPrize = id => !!st.tools['pz-' + id];
 function prizeArt(id) {
-  if (PRIZECAR[id]) return `<img src="${carPic(PRIZECAR[id][0], PRIZECAR[id][1], 12)}" alt="">`; if (SCOREART[id] && !['laundry', 'jewel', 'convoy', 'museum', 'bank'].includes(id)) return scoreArt(id);
+  if (PRIZECAR[id]) return `<img src="${carPic(PRIZECAR[id][0], PRIZECAR[id][1], 12)}" alt="">`; if (PRIZEPIC[id]) return `<img src="${prizePic(id)}" alt="">`;
   if (id === 'laundry') return `<img src="${carPic('washvan', '#dfe7ea', 12)}" alt="">`; if (id === 'convoy') return `<img src="${carPic('armor', '#6c747a', 12)}" alt="">`; if (id === 'bank') return `<img src="${carPic('gold1', '#d9a93a', 12)}" alt="">`; if (id === 'jewel') return LOOK.gun('gold', []);
   const c = mk(300, 260), x = c.getContext('2d'); x.translate(150, 140); x.scale(10, 10); crownArt(x); return `<img src="${c.toDataURL()}" alt="">`;
 }
