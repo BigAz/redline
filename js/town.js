@@ -60,11 +60,11 @@ const DECO = {
   bank() { for (const [x, y] of [[-8, 3], [-1, 3], [6, 3], [-4.500, 0], [2.500, 0], [-1, -3]]) { bolt(x - 3, y - 1.300, 6.600, 3.200, '#a8761c'); bolt(x - 3, y - 1.300, 6.600, 1.700, '#ffd45e'); } },
   paper() { bolt(-7, -8, 14, 16, '#2b211a'); bolt(-5.800, -6.800, 11.600, 13.600, '#ece2ca'); bolt(-4.800, -5.800, 9.600, 2.600, '#2a1c14'); bolt(-4.800, -2.200, 9.600, 4, '#9d9078'); for (let i = 0; i < 3; i++) bolt(-4.800, 2.800 + i * 1.300, 9.600, .6, '#8a7f6a'); },
   record() { bolt(-7.500, -7.500, 15, 15, '#1d1a18'); g.fillStyle = '#e0b040'; g.beginPath(); g.arc(0, 0, 6, 0, TAU); g.fill(); g.strokeStyle = 'rgba(120,80,10,.6)'; g.lineWidth = .5; for (const r of [2.800, 3.800, 4.900]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); } g.fillStyle = '#a8352b'; g.beginPath(); g.arc(0, 0, 1.900, 0, TAU); g.fill(); },
-  flag(i) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-9, -6, 20, 14); g.fillStyle = ['#23262a', '#1f3436', '#2f2336'][i]; g.fillRect(-10, -7.500, 20, 14); g.save(); g.scale(.2, .2); gangTag(g, i, 1.300); g.restore(); bolt(-10, -8.500, 20, 1.500, '#8a6a44'); },
+  flag(i) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-9, -6, 20, 14); g.fillStyle = ['#23262a', '#1f3436', '#2f2336'][i] || shade(GANGS[i].c, .3); g.fillRect(-10, -7.500, 20, 14); g.save(); g.scale(.2, .2); gangTag(g, i, 1.300); g.restore(); bolt(-10, -8.500, 20, 1.500, '#8a6a44'); },
 };
 function decoList() { // what you've got to show for it
   const t = tale(), h = t.had, l = []; if (Object.keys(t.clues).length) l.push(['board']); for (const k of ['laundry', 'jewel', 'convoy', 'museum', 'bank']) if (didOf(k).p || didOf(k).n) l.push([k]); if (Object.values(st.did || {}).some(d => d.n)) l.push(['paper']);
-  for (let i = 0; i < 3; i++) if (((st.dens || {})[i] || {}).n) l.push(['flag', i]); if (kevin()) l.push(['record']); if (h.gem >= 3) l.push(['gem', h.gem]); if (h.art) l.push(['art', h.art]); if (h.tv >= 2) l.push(['tv', h.tv]); if (h.laptop >= 2) l.push(['laptop', h.laptop]); return l;
+  for (let i = GANGS.length, n = 0; i-- && n < 3;) if (((st.dens || {})[i] || {}).n) { l.push(['flag', i]); n++; } if (kevin()) l.push(['record']); if (h.gem >= 3) l.push(['gem', h.gem]); if (h.art) l.push(['art', h.art]); if (h.tv >= 2) l.push(['tv', h.tv]); if (h.laptop >= 2) l.push(['laptop', h.laptop]); return l;
 }
 function drawDeco(b, on) {
   const cashN = st.stash.cash < 400 ? 0 : Math.min(16, 1 + Math.floor(Math.log2(st.stash.cash / 400) * 1.500)), l = decoList(), k = [b.id, layN, l.join(), cashN].join('|');

@@ -60,10 +60,10 @@ copCarAI = function (c, dt) {
   const flank = c.role && level() >= 2 && !unseen && lk.ix !== undefined && D > 230, at = flank ? hyp(lk.ix - c.x, lk.iy - c.y) : 1e9;
   if (flank && at < 95 && P.car && lastSeen < 3 && (c.hold = (c.hold || 0) + dt) < 5) { c.thr = 0; c.brake = 1; c.st = .5; return; } if (!flank) c.hold = 0; // waiting up the road for you
   const direct = clear && !flank; let g = direct && P.car ? tail(c, D) : direct ? { x: P.x, y: P.y, want: clamp((D - 60) * 1.6, 0, 300) } : routeAhead(c, flank && at > 60 ? carG : carF);
-  const rush = unseen && c.crew && respond > 0, top = rush ? 430 : (CARS.police.max + level() * 14) * (clear || unseen ? 1 : lastSeen > 1.4 ? .7 : .92) * (P.car && !unseen && P.car.max < 230 && level() < 3 ? .9 : 1); c.max = top; c.acc = rush ? 480 : CARS.police.acc; // racing to the scene, timed to arrive when the clock runs out
+  const rush = unseen && c.crew && respond > 0, top = rush ? 430 : ((c.type === 'swat' ? c.chg > time ? 410 : 345 : CARS.police.max) + level() * 14) * (clear || unseen ? 1 : lastSeen > 1.4 ? .7 : .92) * (P.car && !unseen && P.car.max < 230 && level() < 3 ? .9 : 1); c.max = top; c.acc = rush ? 480 : CARS.police.acc; // racing to the scene, timed to arrive when the clock runs out
   let want = g.want === undefined ? 1e9 : g.want; if (!direct) { const vb = clamp(390 - (level() < 3 ? 255 : 215) * g.bend, 90, 390); want = Math.min(want, Math.sqrt(vb * vb + 460 * Math.max(0, g.d - 26))); } // slow down in time for the corner
-  if (rush && cell >= 0) want = Math.min(want, clamp((cell * 14 - 120) / Math.max(.35, respond), 100, 410)); if (P.car && !unseen && D < GAP[level()] * .8) want = Math.min(want, Math.max(0, hyp(P.car.vx, P.car.vy) - 30)); // don't climb into your back seat
-  if (c !== rammer) g = dodgeCars(c, g, v); if (g.want !== undefined) want = Math.min(want, g.want); const da = angd(c.a, Math.atan2(g.y - c.y, g.x - c.x)); if (Math.abs(da) > .9) want = Math.min(want, 150); c.brake = 0;
+  if (rush && cell >= 0) want = Math.min(want, clamp((cell * 14 - 120) / Math.max(.35, respond), 100, 410)); if (P.car && !unseen && !(c.chg > time) && D < GAP[level()] * .8) want = Math.min(want, Math.max(0, hyp(P.car.vx, P.car.vy) - 30)); // don't climb into your back seat
+  if (c !== rammer && !(c.chg > time)) g = dodgeCars(c, g, v); if (g.want !== undefined) want = Math.min(want, g.want); const da = angd(c.a, Math.atan2(g.y - c.y, g.x - c.x)); if (Math.abs(da) > .9) want = Math.min(want, 150); c.brake = 0;
   if (c.rev > 0) { c.rev -= dt; c.thr = -1; c.st = -Math.sign(da || 1); } else {
     c.st = clamp(da * 2.6, -1, 1); c.thr = v > want + 45 ? -1 : v > want + 8 ? 0 : v > want - 10 ? .35 : Math.abs(da) > 1 ? .5 : 1; c.brake = v > want + 120;
     c.stuck = v < 18 && want > 40 ? (c.stuck || 0) + dt : 0; if (c.stuck > .7) { c.rev = .7 + R() * .4; c.stuck = 0; c.rt = 0; }
@@ -119,6 +119,7 @@ function raid(p, dt, b, shot) { // through the door together, shooting if they c
   const s = footStep(p) || dr && { x: dr.dx, y: dr.dy }; if (!s) return false; if (!shot) { chaseStep(p, s, winded(p, dt) + 8, dt); return true; } const a = Math.atan2(s.y - p.y, s.x - p.x); p.x += Math.cos(a) * 76 * dt; p.y += Math.sin(a) * 76 * dt; p.walk += 76 * dt; return true;
 }
 copAI = function (p, dt, D) {
+  if (wildCop(p, dt, D)) { p.muz -= dt; return; }
   p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (level() > 0 && unseen && lost.sw && lost.sw.t > 0 && !p.swp && hyp(p.x - lost.x, p.y - lost.y) < 520) p.swp = lost.sw; if (level() === 0 && sweepAI(p, dt, D)) return; if (level() === 0) { if (backToCar(p, dt)) return; move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
   if (p.side === undefined) { p.side = copN++ % 2 ? 1 : -1; p.hold = copN % 2 === 0; }
   if (P.car && !P.dead && D > 120 && hyp(P.car.vx, P.car.vy) > 70 && rideBack(p, dt)) { if (p.sees && spots(p, D, 420)) see(); return; }

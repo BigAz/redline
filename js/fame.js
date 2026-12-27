@@ -3,7 +3,7 @@
 // It comes from big jobs, your home, and how much noise you make. The host runs the people. Friends see and hear the same thing.
 'use strict';
 const FAMEL = [['Nobody knows you', 'You could stand on a car and yell your own name.', 0], ['People talk', 'A few people think they’ve seen your face.', 18], ['Well known', 'People stop, stare and take pictures.', 50], ['Famous', 'Everybody knows you. Some of them want the reward.', 95], ['A legend', 'People dress like you now.', 150]];
-const fameBase = () => Object.entries(st.did || {}).reduce((n, [k, d]) => n + (d.n && JOBS[k] ? 8 : 0), 0) + st.hm * 5 + Math.min(45, Object.values(tale().rep).reduce((n, q) => n + q, 0) * .16) + Math.min(10, (raceSt().w || 0)) + (st.tools.belt ? 8 : 0);
+const fameBase = () => Object.entries(st.did || {}).reduce((n, [k, d]) => n + (d.n && JOBS[k] ? 8 : 0), 0) + st.hm * 5 + Math.min(12, ((st.wild || {}).n || 0) * 2) + Math.min(45, Object.values(tale().rep).reduce((n, q) => n + q, 0) * .16) + Math.min(10, (raceSt().w || 0)) + (st.tools.belt ? 8 : 0);
 const famePts = () => Math.max(0, fameBase() - (tale().low || 0)); // low: how much people have forgotten
 /* getting less famous. Four ways: the newspaper, tearing down posters, laying low, and wearing a mask */
 function fameDrop(n) { const t = tale(), l = fameLv(); t.low = Math.round((Math.max(0, fameBase() - famePts()) + Math.min(n, famePts())) * 10) / 10; const l2 = fameLv(); FM.lv = l2; if (l2 < l || (st.fam || 0) > l2) { st.fam = l2; hooks.toast(l2 ? 'People are starting to forget you. You’re down to “' + FAMEL[l2][0].toLowerCase() + '.”' : 'Nobody remembers you anymore.'); snd.play('up'); } hooks.changed(); }

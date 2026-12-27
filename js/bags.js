@@ -22,7 +22,7 @@ const handsFull = () => st.bags.length > 1;
 function addLoot(it) {
   let b = st.bags.find(q => bagFill(q) + it.w <= BAGMAX + .01);
   if (!b) {
-    if (st.bags.length >= BAGS) { hooks.toast(live() && lvAt(P) && spotsOf(lvAt(P).key, 'u').length ? 'Both bags are full. Send them down the chute.' : 'Both bags are full. Put them in a trunk.'); return false; }
+    if (st.bags.length >= BAGS) { hooks.toast(live() && lvAt(P) && spotsOf(lvAt(P).key, 'u').length ? 'Both bags are full. Send them down the chute' + (people.some(crewRoom) ? ' or give one to your crew.' : '.') : people.some(crewRoom) ? 'Both bags are full. Give one to your crew.' : 'Both bags are full. Put them in a trunk.'); return false; }
     b = { items: [], id: Math.floor(R() * 2 ** 48).toString(36) }; st.bags.push(b);
     if (handsFull()) { hooks.toast('Second bag takes a hand. Pistols only until you stow it.'); if (isLong(G0())) { P.gun = carried().find(g => g.hand)?.id || 'fists'; P.reload = 0; } }
     if (!st.tips.bag) { st.tips.bag = 1; hooks.tip('Loot goes in a bag. Put bags in a trunk, then sell them at the pawn shop. Go down holding one and it stays where you fell. Hold G to throw one.'); }
@@ -53,11 +53,12 @@ function letGo() { // G came up: a tap drops it, a hold throws it
   if (chg < 0) return; const c = chg, pw = power(); chg = -1; if (mode !== 'play' || P.car || P.dead) return; if (c < TAP) dropBag(); else throwBag(pw);
 }
 function bagsTick(dt) {
+  carryTip();
   if (chg >= 0) { if (mode !== 'play' || P.dead || P.car || !st.bags.length || !keys.g) chg = -1; else chg += dt; }
   const me = ME.pid || 0; for (const k of pickups) if (k.k === 'bag' && flying(k)) {
     k.f = (k.f || 0) + dt; const q = bagAt(k);
     if (k.by !== me && !ME.dead && !ME.car && st.bags.length < BAGS && hyp(q.x - ME.x, q.y - ME.y) < 17) { k.t = -1; st.bags.push(k.bag); NET.ev('px', k.id); if (handsFull() && isLong(G0())) ME.gun = 'fists'; snd.play('grab'); hooks.toast('Nice catch.'); NET.to(NET.pal(k.by), 'to', NET.myName() + ' caught it.'); hooks.changed(); continue; }
-    if (flying(k)) continue; snd.play('thud', k.x, k.y); part(k.x, k.y, 6, { v: 45, c: '#8f8a7c', r: 1.6, life: .4, k: 2 }); if (k.by !== me) continue;
+    if (k.t > 0 && k.by === me && k.f > .06 && crewCatch(k, q, !flying(k))) continue; if (flying(k)) continue; snd.play('thud', k.x, k.y); part(k.x, k.y, 6, { v: 45, c: '#8f8a7c', r: 1.6, life: .4, k: 2 }); if (k.by !== me) continue;
     for (const c of cars) { if (c.boom || c.fire || c.ai || hyp(c.vx, c.vy) > 25) continue; const l = c.L / 2; if (hyp(c.x - Math.cos(c.a) * l - k.x, c.y - Math.sin(c.a) * l - k.y) < 24 && trunkOf(c).length < trunkCap(c)) { k.t = -1; NET.ev('px', k.id); trunkOf(c).push(k.bag); c.lidT = 1.6; NET.trunk(c); snd.play('door'); hooks.toast('Right in the trunk.'); break; } }
   }
 }

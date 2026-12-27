@@ -25,11 +25,11 @@ function moodTick(dt) { // the weather where you are right now
 /* ---------- roofs ---------- */
 const FLATROOF = ['#dedbd2', '#c3c9cb', '#a9b7bd', '#d3c3a8', '#b7bfae', '#cdb9a8'], HOUSEROOF = ['#a5603f', '#5d6b75', '#b3794a', '#7b8a86', '#8d4f3c', '#6a6f7d'];
 function roofCol(b) { // richer areas swap the brown tar for clean modern roofs
-  if (b.rcol) return b.rcol; const l = luxB(b), t = clamp((l - .3) / .55, 0, 1); if (b.plain || b.street) return b.rcol = b.roof; const nice = b.tower ? b.roof : /house|villa|mansion/.test(b.plan) ? HOUSEROOF[(h2(b.id, 71) * 6) | 0] : FLATROOF[(h2(b.id, 71) * 6) | 0];
+  if (b.rcol) return b.rcol; if (b.den > 3 || b.trap) return b.rcol = b.roof; const l = luxB(b), t = clamp((l - .3) / .55, 0, 1); if (b.plain || b.street) return b.rcol = b.roof; const nice = b.tower ? b.roof : /house|villa|mansion/.test(b.plan) ? HOUSEROOF[(h2(b.id, 71) * 6) | 0] : FLATROOF[(h2(b.id, 71) * 6) | 0];
   return b.rcol = l < .3 ? mix2(b.roof, '#4a4038', .22 * (1 - l)) : mix2(b.roof, nice, t * .85);
 }
 function roofExtras(b, x, w, h) { // what's lying around up there
-  const l = luxB(b), r = (i, k) => h2(b.id, i, 40 + k), big = w * h;
+  if (b.den > 3 || b.trap) return; const l = luxB(b), r = (i, k) => h2(b.id, i, 40 + k), big = w * h;
   if (l < .3) { // patched, rusty, a blue tarp over the leak
     for (let i = 0; i < 3 + big / 16000; i++) { x.save(); x.translate(r(i, 0) * w, r(i, 1) * h); x.rotate(r(i, 2) * .4 - .2); x.fillStyle = ['rgba(28,24,22,.5)', 'rgba(108,62,34,.42)', 'rgba(150,140,120,.2)'][i % 3]; x.fillRect(-14, -9, 20 + r(i, 3) * 26, 14 + r(i, 4) * 14); x.restore(); }
     if (r(9, 0) < .4) { x.save(); x.translate(w * (.25 + r(9, 1) * .4), h * (.25 + r(9, 2) * .35)); x.rotate(r(9, 3) - .5); x.fillStyle = '#2f5f8c'; x.fillRect(-22, -15, 46, 32); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1; for (let i = -14; i < 20; i += 9) { x.beginPath(); x.moveTo(i, -15); x.lineTo(i, 17); x.stroke(); } x.fillStyle = '#6a625a'; for (const [a, c] of [[-20, -13], [18, -12], [-19, 11], [18, 12]]) x.fillRect(a, c, 5, 5); x.restore(); }

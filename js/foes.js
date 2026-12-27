@@ -4,7 +4,7 @@
 //   rush   circles you with an SMG
 'use strict';
 const ROLES = {
-  std: { hp: 65, gun: 'pistol' }, bat: { hp: 75, gun: 'bat' }, shield: { hp: 95, gun: 'pistol', shirt: '#23303a', cap: '#11161b' }, sharp: { hp: 55, gun: 'rifle', shirt: '#2f2a3a', cap: '#17141d' }, rush: { hp: 85, gun: 'smg', shirt: '#3a2422', cap: '#1a1a1d' } };
+  std: { hp: 65, gun: 'pistol' }, bat: { hp: 75, gun: 'bat' }, shield: { hp: 95, gun: 'pistol', shirt: '#23303a', cap: '#11161b' }, sharp: { hp: 55, gun: 'rifle', shirt: '#2f2a3a', cap: '#17141d' }, rush: { hp: 85, gun: 'smg', shirt: '#3a2422', cap: '#1a1a1d' }, toss: { hp: 70, gun: 'pistol' } }; // toss: throws something at your feet. See turf2.js
 function guardKit(b, s) { // who works here: the richer the place, the better the security
   const n = b.spawns.filter(q => q.k === 'G').indexOf(s), t = Math.min(7, b.tier), role = s.k !== 'G' ? 'rush' : t <= 2 ? 'std' : t === 3 ? ['std', 'bat', 'std', 'shield'][n & 3] : ['shield', 'std', 'sharp', 'rush'][(n + b.id) & 3], k = ROLES[role];
   return { role, hp: k.hp + (b.mob ? -8 : (t - 1) * 5) + (s.k !== 'G' ? 45 : 0), gun: k.gun, shirt: b.mob ? '#37474a' : k.shirt || '#2b2b30', cap: b.mob ? GANGS[1].c : k.cap || '#1a1a1d' };
@@ -23,7 +23,7 @@ function foeFight(p, D, dt) { // they can see you and want you gone
     if (p.aim > 0) { turn(1.35); if ((p.aim -= dt) <= 0) { p.aim = 0; p.cool = 1.9 + R(); shoot(p, p.a, { far: 1.5 }, 36, 1); p.muz = .06; snd.play('revolver', p.x, p.y); } return; }
     turn(4); p.cool -= dt; if (p.cool < 0 && Math.abs(angd(p.a, to)) < .2) { p.aim = 1.15; snd.play('click', p.x, p.y); } else if (D < 110) step(to + Math.PI, 52); return;
   }
-  fireAt(p, D, dt); if (p.role === 'rush') { if ((p.flip = (p.flip || 1 + R()) - dt) < 0) { p.flip = 1 + R() * 1.4; p.side = -p.side; } step(to + p.side * (D > 140 ? .7 : D < 70 ? 2.2 : 1.5), 76); } else if (D > 150) move(p, P.x, P.y, 55, dt);
+  if (p.role === 'toss' && tossTick(p, D, dt)) return; fireAt(p, D, dt); if (p.role === 'rush') { if ((p.flip = (p.flip || 1 + R()) - dt) < 0) { p.flip = 1 + R() * 1.4; p.side = -p.side; } step(to + p.side * (D > 140 ? .7 : D < 70 ? 2.2 : 1.5), 76); } else if (D > 150) move(p, P.x, P.y, 55, dt);
 }
 
 /* ---------- gangs ---------- */
@@ -31,7 +31,7 @@ function gangsTick() { // members are only there while somebody is near
   for (const [n, h] of world.hangs.entries()) {
     if (gangOut(h.g) && !h.live) continue; // their boss is down, so nobody's here
     const D = nearD(h.x, h.y); if (h.live && D > 1150) { h.live = 0; people = people.filter(p => p.h !== n + 1); } if (h.live && !people.some(p => p.h === n + 1 && !p.dead)) { h.live = 0; h.cd = time + 260; findDen(h.g); for (const p of people) if (p.h === n + 1) p.h = 0; }
-    if (!h.live && D < 850 && D > (time < 1 ? 0 : 420) && time > (h.cd || 0)) { h.live = 1; const kit = [['bat', 'std', 'bat'], ['bat', 'std', 'bat', 'std'], ['bat', 'rush', 'std', 'bat']][h.g]; kit.forEach((role, i) => { const a = i / kit.length * TAU + .6, x = h.x + Math.cos(a) * 26, y = h.y + Math.sin(a) * 26; if (blocksWalk(tileAt(x, y))) return; mkP('gang', x, y, { h: n + 1, hx: x, hy: y, role, gun: ROLES[role].gun, hp: ROLES[role].hp - 15 + h.g * 12, shirt: pick(['#33302e', '#3a3a40', '#4a4138']), cap: GANGS[h.g].c, a: a + Math.PI }); }); }
+    if (!h.live && D < 850 && D > (time < 1 ? 0 : 420) && time > (h.cd || 0)) { h.live = 1; const kit = [['bat', 'std', 'bat'], ['bat', 'std', 'bat', 'std'], ['bat', 'rush', 'std', 'bat'], ['bat', 'bat', 'sharp', 'bat'], ['toss', 'std', 'rush', 'std'], ['shield', 'bat', 'rush', 'shield'], ['rush', 'std', 'bat', 'rush'], ['toss', 'rush', 'shield', 'toss']][h.g]; kit.forEach((role, i) => { const a = i / kit.length * TAU + .6, x = h.x + Math.cos(a) * 26, y = h.y + Math.sin(a) * 26; if (blocksWalk(tileAt(x, y))) return; mkP('gang', x, y, { h: n + 1, hx: x, hy: y, role, gun: ROLES[role].gun, hp: ROLES[role].hp - 15 + gHard(h.g), shirt: gShirt(h.g), cap: GANGS[h.g].c, a: a + Math.PI }); }); }
   }
 }
 function riled(p, all) { if (p.kind !== 'gang' || !(p.h || p.den || p.su)) return; for (const q of people) if (!q.dead && (p.den ? q.den === p.den && (q === p || (hyp(q.x - p.x, q.y - p.y) < 230 && los(q.x, q.y, p.x, p.y))) : p.su ? q.su === p.su : p.h && q.h === p.h)) { q.mad = 1; q.madT = time + 14; q.cool = Math.max(q.cool, .25 + R() * .5); } if (all) { floatText(p.x, p.y - 12, all, GANGS[p.den ? p.den - 1 : p.su ? p.su.g : world.hangs[p.h - 1].g].l); floats[floats.length - 1].slow = 1; } }
@@ -52,5 +52,5 @@ function roam(p, dt, sp) { // wander around the room, stop and look about
 }
 let turfT = 0, turf = null;
 function turfTick(dt) { // tells you whose block you just walked into
-  if ((turfT -= dt) > 0) return; turfT = .5; denWatch(); const h = world.hangs.find(h => hyp(h.x - P.x, h.y - P.y) < 330); if (h && !gangOut(h.g) && h !== turf && !(h.toldT > time)) { h.toldT = time + 90; hooks.toast(GANGS[h.g].name + ' turf. Watch yourself.'); } turf = h || null;
+  if ((turfT -= dt) > 0) return; turfT = .5; denWatch(); const h = world.hangs.find(h => hyp(h.x - P.x, h.y - P.y) < 330); if (h && !gangOut(h.g) && h !== turf && !(h.toldT > time)) { h.toldT = time + 90; hooks.toast((GANGS[h.g].s || GANGS[h.g].name) + ' turf. Watch yourself.'); } turf = h || null;
 }

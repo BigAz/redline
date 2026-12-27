@@ -3,18 +3,19 @@
 'use strict';
 const DENOUT = 1200; // how long a gang stays gone after you drop its boss
 const BOSSES = [{ hp: 235, gun: 'fang', shirt: '#6d1f1a', cap: '#d8d2c2', skin: '#c99773' }, { hp: 360, gun: 'harpoon', shirt: '#1f5f68', cap: '#e8e4d8', skin: '#8d5a3c' }, { hp: 480, gun: 'pin', shirt: '#4d2f6b', cap: '#1b1622', skin: '#e0b48f' }];
-const DENKIT = [{ G: ['bat', 'std', 'bat'], g: 'std' }, { G: ['std', 'bat'], g: 'shield' }, { G: ['rush', 'bat', 'std'], g: 'shield' }];
-const denOf = g => (st.dens && st.dens[g]) || {}, gangOut = g => denOf(g).out > st.played, setDen = (g, o) => { st.dens = { ...(st.dens || {}), [g]: { ...denOf(g), ...o } }; }, bossHp = g => BOSSES[g].hp * (1 + .2 * Math.min(4, denOf(g).n || 0));
-const denYard = (x, y) => [...world.dens, ...world.mobs].some(b => x > (b.x - 4) * T && x < (b.x + 26) * T && y > (b.y - 7) * T && y < (b.y + 24) * T);
+for (const g of GANGS) if (g.plan) BOSSES.push({ hp: g.hp, gun: g.gun, shirt: g.shirt, cap: g.c, skin: g.skin });
+const DENKIT = [{ G: ['bat', 'std', 'bat'], g: 'std' }, { G: ['std', 'bat'], g: 'shield' }, { G: ['rush', 'bat', 'std'], g: 'shield' }, { G: ['bat', 'sharp', 'bat'], g: 'rush' }, { G: ['rush', 'toss', 'std'], g: 'sharp' }, { G: ['shield', 'rush', 'bat'], g: 'shield' }, { G: ['rush', 'std', 'bat', 'rush'], g: 'sharp' }, { G: ['toss', 'rush', 'shield'], g: 'toss' }, { G: ['rush', 'toss', 'rush'], g: 'sharp' }];
+const denOf = g => (st.dens && st.dens[g]) || {}, gangOut = g => denOf(g).out > st.played, setDen = (g, o) => { st.dens = { ...(st.dens || {}), [g]: { ...denOf(g), ...o } }; }, bossHp = g => (g === BIRD ? 700 + gLv(g) * 170 : BOSSES[g].hp) * (1 + .2 * Math.min(4, denOf(g).n || 0)) * (trapOut(g) ? .72 : 1);
+const denYard = (x, y) => [...world.dens, ...world.traps, ...world.mobs].some(b => x > (b.x - 4) * T && x < (b.x + 26) * T && y > (b.y - 7) * T && y < (b.y + 24) * T);
 const denMad = p => p.kind === 'gang' && p.mad && !p.dead;
 
 /* ---------- who's inside ---------- */
 function denFill(b) { // called when somebody gets close
-  const g = b.den - 1; if (gangOut(g)) { if (!b.shut) { b.shut = 1; for (const o of objects) if (o.b === b.id && !o.got) { o.got = true; NET.obj(o); } } return; } // they're gone, and so is their stuff
-  let n = 0; for (const s of b.spawns) {
-    const i = s.k === 'G' ? n++ : 0; if (s.dead || (s.k === 'G' && g === 0 && !s.out && i % 3 === 2)) continue; const o = { b: b.id, den: g + 1, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2, out: s.out || 0 };
+  const g = b.den - 1; if (gangOut(g) || b.trap && trapOut(g) || g === BIRD && !nestOpen()) { if (!b.shut) { b.shut = 1; for (const o of objects) if (o.b === b.id && !o.got) { o.got = true; NET.obj(o); } } return; } // they're gone, and so is their stuff
+  let n = 0; b.full = 1; for (const s of b.spawns) {
+    const i = s.k === 'G' ? n++ : 0; if (s.dead || (s.k === 'G' && !s.out && !b.trap && i % 3 === 2 && (g === 0 || trapOut(g)))) continue; const o = { b: b.id, den: g + 1, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2, out: s.out || 0 };
     if (s.k === 'B') { const B = BOSSES[g]; mkP('gang', s.x, s.y, { ...o, role: 'boss', gun: B.gun, hp: bossHp(g), shirt: B.shirt, cap: B.cap, skin: B.skin, name: GANGS[g].boss }); continue; }
-    const role = s.out ? ['std', 'bat'][i & 1] : s.k === 'g' ? DENKIT[g].g : DENKIT[g].G[i % DENKIT[g].G.length], k = ROLES[role]; mkP('gang', s.x, s.y, { ...o, role, gun: k.gun, hp: k.hp - 15 + g * 12 + Math.min(4, denOf(g).n || 0) * 8, shirt: pick(['#33302e', '#3a3a40', '#4a4138']), cap: GANGS[g].c });
+    const role = s.out ? ['std', 'bat'][i & 1] : s.k === 'g' ? DENKIT[g].g : DENKIT[g].G[i % DENKIT[g].G.length], k = ROLES[role]; mkP('gang', s.x, s.y, { ...o, role, gun: k.gun, hp: k.hp - 15 + gHard(g) + Math.min(4, denOf(g).n || 0) * 8 + (b.trap && s.k === 'g' ? 60 : 0), shirt: gShirt(g), cap: GANGS[g].c });
   }
 }
 
@@ -31,7 +32,7 @@ function denCalm(p, dt, D, b) {
 /* ---------- the bosses ---------- */
 function bossFight(p, D, dt) {
   const g = p.den - 1, to = Math.atan2(P.y - p.y, P.x - p.x), turn = v => p.a += clamp(angd(p.a, to), -v * dt, v * dt), step = (a, v) => { const x = p.x + Math.cos(a) * 15, y = p.y + Math.sin(a) * 15; if (blocksWalk(tileAt(x, y))) { p.side = -(p.side || 1); return; } p.x += Math.cos(a) * v * dt; p.y += Math.sin(a) * v * dt; p.walk += v * dt; }, aimed = Math.abs(angd(p.a, to)) < .2;
-  p.side = p.side || 1; if ((p.flip = (p.flip || 1.5) - dt) < 0) { p.flip = 1.2 + R() * 1.4; p.side = -p.side; } p.big = (p.big === undefined ? [2.2, 2.2, .4][g] : p.big) - dt;
+  p.side = p.side || 1; if ((p.flip = (p.flip || 1.5) - dt) < 0) { p.flip = 1.2 + R() * 1.4; p.side = -p.side; } p.big = (p.big === undefined ? [2.2, 2.2, .4][g] || 2 : p.big) - dt; if (g > 2) { bossMore(p, D, dt, g, to, turn, step, aimed); return; }
   if (g === 0) { // Fang: three quick shots, then he lowers his head and charges. Get him to hit a wall
     if (p.wind > 0) { turn(2.6); if ((p.wind -= dt) <= 0) { p.wind = 0; p.dash = .8; snd.play('swing', p.x, p.y); } return; }
     if (p.big < 0 && D > 46 && D < 280 && los(p.x, p.y, P.x, P.y, blocksWalk)) { p.big = 5 + R() * 2; p.wind = .65; bossSay(p, 'Here I come!'); return; }
@@ -62,48 +63,49 @@ function ballsTick(dt) {
 }
 
 /* ---------- finding them, and winning ---------- */
-function findDen(g) { if (!denOf(g).f) setDen(g, { f: 1 }); }
+function findDen(g) { if (!denOf(g).f) setDen(g, { f: 1 }); else if (!denOf(g).tf && world.traps.some(b => b.den === g + 1)) { setDen(g, { tf: 1 }); hooks.tip('One of them talked. The ' + (GANGS[g].s || GANGS[g].name) + ' stash house is on your map now.'); } }
 function denDown(p) { // the boss is down: the whole gang leaves for a while
-  const g = p.den - 1, W = WORTH[g]; setDen(g, { f: 1, n: (denOf(g).n || 0) + 1, out: st.played + DENOUT }); buildings[p.b].shut = 1; for (const h of world.hangs) if (h.g === g) h.cd = 0; for (let i = 0; i < 4; i++) drop('cash', p.x + (R() - .5) * 44, p.y + (R() - .5) * 44, Math.round((70 + R() * 50) * W));
+  const g = p.den - 1, W = gWorth(g); setDen(g, { f: 1, n: (denOf(g).n || 0) + 1, out: st.played + DENOUT }); buildings[p.b].shut = 1; for (const h of world.hangs) if (h.g === g) h.cd = 0; for (let i = 0; i < 4; i++) drop('cash', p.x + (R() - .5) * 44, p.y + (R() - .5) * 44, Math.round((70 + R() * 50) * W)); if (g === BIRD) birdLoot(p);
 }
-let knew = {}; const denKnow = () => { knew = JSON.parse(JSON.stringify(st.dens || {})); balls = []; for (const b of world.dens) b.shut = 0; };
+let knew = {}; const denKnow = () => { knew = JSON.parse(JSON.stringify(st.dens || {})); balls = []; for (const b of [...world.dens, ...world.traps]) b.shut = 0; HZ.length = 0; BRD.k = null; for (const b of world.traps) b.kn = null; };
 function denWatch() { // runs on both devices, so both of you hear about it
   for (const b of world.dens) {
-    const g = b.den - 1, N = GANGS[g], d = denOf(g), k = knew[g] || {}, F = b.front; if (!d.f && F && isOpenAt(F.x, F.y) && hyp(F.x - ME.x, F.y - ME.y) < 330) findDen(g); const e = denOf(g);
-    if (e.f && !k.f) { snd.play('up'); gpsT = 0; if (hyp(F.x - ME.x, F.y - ME.y) < 420) hooks.toast('You found the ' + N.name + ' hideout.'); else hooks.tip('One of them had an address in his pocket. The ' + N.name + ' hideout is on your map now.'); if (!st.tips.den) { st.tips.den = 1; hooks.tip('Take a hideout slow. Hit them from behind before they see you, or shoot quiet. Drop the boss and the whole gang leaves for a while.'); } hooks.changed(); }
-    if ((e.n || 0) > (k.n || 0)) { snd.play('win'); hooks.toast(N.boss + ' is down. ' + N.name + ' is gone for a while. Take what you want.'); if (!k.n) denPrize(g); louNews('den' + g); gpsT = 0; hooks.changed(); save(); }
-    knew[g] = { ...e }; if (NET.guest) continue; if (gangOut(g)) b.shut = 1; else if (b.shut && !b.live && nearD(F.x, F.y) > 800) { b.shut = 0; resetB(b); }
-  }
+    const g = b.den - 1, N = GANGS[g], d = denOf(g), k = knew[g] || {}, F = b.front; if (!d.f && F && (g !== BIRD || nestOpen()) && isOpenAt(F.x, F.y) && hyp(F.x - ME.x, F.y - ME.y) < 330) findDen(g); const e = denOf(g);
+    if (e.f && !k.f) { snd.play('up'); gpsT = 0; if (hyp(F.x - ME.x, F.y - ME.y) < 420) hooks.toast('You found the ' + (N.s || N.name) + ' hideout.'); else hooks.tip((g === BIRD ? 'One of the Early Birds dropped a map.' : 'One of them had an address in his pocket.') + ' The ' + (N.s || N.name) + ' hideout is on your map now.'); if (!st.tips.den) { st.tips.den = 1; hooks.tip('Take a hideout slow. Hit them from behind before they see you, or shoot quiet. Drop the boss and the whole gang leaves for a while.'); } hooks.changed(); }
+    if ((e.n || 0) > (k.n || 0)) { snd.play('win'); hooks.toast(N.boss + ' is down. ' + N.name + (/(s|men)$/.test(N.name) ? ' are' : ' is') + ' gone for a while. Take what you want.'); if (!k.n) denPrize(g); if (g < 3) louNews('den' + g); if (g === BIRD) birdsBeat(); gpsT = 0; hooks.changed(); save(); }
+    knew[g] = { ...e }; if (NET.guest) continue; if (gangOut(g)) b.shut = 1; else if (b.shut && !b.live && nearD(F.x, F.y) > 800 && (g !== BIRD || nestOpen())) { b.shut = 0; resetB(b); }
+  } trapWatch();
 }
 function denPrize(g) { // the first time, you get the boss's own weapon
-  const id = GANGS[g].prize; if (id === 'pin') { st.tools.pin = 1; st.mel = 'pin'; hooks.tip('You got the Kingpin’s pin. It’s in your melee now. Press 1 to swing it.'); return; }
-  const q = gunOf(id); st.mags[id] = q.mag; st.ammo[id] = (st.ammo[id] || 0) + q.ammo; const on = gainGun(id); hooks.tip('You got ' + (g ? 'Riptide’s harpoon gun. It goes through people, quietly.' : 'Fang’s revolver. Fast, and it hits hard.') + (on ? '' : ' It’s in storage at home, your hands are full.') + ' The gun shop sells ammo for it.');
+  const id = GANGS[g].prize; if (id === 'scythe') { st.tools.scythe = 1; st.mel = 'scythe'; hooks.tip('You got ' + GANGS[g].got); return; } if (id === 'pin') { st.tools.pin = 1; st.mel = 'pin'; hooks.tip('You got the Kingpin’s pin. It’s in your melee now. Press 1 to swing it.'); return; }
+  const q = gunOf(id); st.mags[id] = q.mag; st.ammo[id] = (st.ammo[id] || 0) + q.ammo; const on = gainGun(id); hooks.tip('You got ' + (GANGS[g].got || (g ? 'Riptide’s harpoon gun. It goes through people, quietly.' : 'Fang’s revolver. Fast, and it hits hard.')) + (on ? '' : ' It’s in storage at home, your hands are full.') + ' The gun shop sells ammo for it.');
 }
 function lockerGrab(last) { // a gun locker: ammo for what you're carrying, and a vest at the bottom
   const l = st.carry.length ? st.carry : ['pistol']; for (const id of l) { const q = gunOf(id), n = Math.max(1, Math.round(q.ammo * (last ? .5 : .3))); st.ammo[id] = (st.ammo[id] || 0) + n; } hooks.toast(last && st.armor < 100 ? 'Ammo, and a fresh vest' : 'Ammo for your guns'); if (last) st.armor = 100; snd.play('reload');
 }
-const denMarks = pt => { for (const b of world.dens) if (denOf(b.den - 1).f && !gangOut(b.den - 1)) pt({ x: b.front.x, y: b.front.y + 26 }, GANGS[b.den - 1].l, GANGS[b.den - 1].name + ' hideout'); };
+const denMarks = pt => { for (const b of world.dens) if (denOf(b.den - 1).f && !gangOut(b.den - 1)) pt({ x: b.front.x, y: b.front.y + 26 }, GANGS[b.den - 1].l, (GANGS[b.den - 1].s || GANGS[b.den - 1].name) + ' hideout'); trapMarks(pt); };
 
 /* ---------- drawing ---------- */
 function gangTag(c, g, s) { // spray paint: a fang, a wave or a bowling pin
   c.save(); c.scale(s, s); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = GANGS[g].l; c.lineWidth = 3.4;
+  if (g > 2) { gangTag2(c, g); c.restore(); return; }
   if (g === 0) { for (const k of [-1, 1]) { c.beginPath(); c.moveTo(k * 4, -13); c.quadraticCurveTo(k * 12, -16, k * 19, -12); c.quadraticCurveTo(k * 17, 5, k * 9, 16); c.quadraticCurveTo(k * 7, 0, k * 4, -13); c.closePath(); c.stroke(); } c.beginPath(); c.moveTo(-24, -16); c.quadraticCurveTo(0, -24, 24, -16); c.stroke(); }
   else if (g === 1) for (const k of [-10, 1, 12]) { c.beginPath(); c.moveTo(-24, k + 3); for (let i = 0; i < 3; i++) c.bezierCurveTo(-24 + i * 16 + 4, k - 9, -24 + i * 16 + 12, k - 9, -24 + i * 16 + 16, k + 3); c.stroke(); }
   else { for (const [x, y, q] of [[-15, 3, .8], [15, 3, .8], [0, 0, 1.1]]) { c.save(); c.translate(x, y); c.scale(q, q); c.beginPath(); c.moveTo(-4, -8); c.bezierCurveTo(-7, -20, 7, -20, 4, -8); c.bezierCurveTo(4, -3, 9, 2, 8, 9); c.lineTo(5, 17); c.lineTo(-5, 17); c.lineTo(-8, 9); c.bezierCurveTo(-9, 2, -4, -3, -4, -8); c.closePath(); c.stroke(); c.restore(); } }
   c.restore();
 }
 function denRoof(b, x, w, h) { // their name across the roof, so you know whose place it is
-  const g = b.den - 1; x.save(); x.translate(w / 2, h * .42); x.rotate(-.05); x.globalAlpha = .82; x.shadowColor = GANGS[g].c; x.shadowBlur = 9; gangTag(x, g, 2.1); x.font = '800 italic 34px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.fillStyle = GANGS[g].l; x.fillText(GANGS[g].name.toUpperCase(), 0, 78); x.shadowBlur = 0; x.globalAlpha = .5; x.fillStyle = GANGS[g].l; for (const [a, c] of [[-62, 84], [-20, 86], [31, 84], [58, 85]]) x.fillRect(a, c, 1.6, 8 + Math.abs(a) % 13); x.restore();
+  const g = b.den - 1; if (b.trap) { trapRoof(b, x, w, h); return; } x.save(); x.translate(w / 2, h * .42); x.rotate(-.05); if (GANGS[g].name.length > 9) x.scale(.86, .86); x.globalAlpha = .82; x.shadowColor = GANGS[g].c; x.shadowBlur = 9; gangTag(x, g, 2.1); x.font = '800 italic 34px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.fillStyle = GANGS[g].l; x.fillText(GANGS[g].name.toUpperCase(), 0, 78); x.shadowBlur = 0; x.globalAlpha = .5; x.fillStyle = GANGS[g].l; for (const [a, c] of [[-62, 84], [-20, 86], [31, 84], [58, 85]]) x.fillRect(a, c, 1.6, 8 + Math.abs(a) % 13); x.restore();
 }
 function drawDens(on) {
   if (titleish()) return; for (const h of world.hangs) if (on(h.x, h.y, 70) && isOpenAt(h.x, h.y)) { g.save(); g.translate(h.x + 8, h.y + 34); g.rotate(-.12); g.globalAlpha = .34; gangTag(g, h.g, 1); g.restore(); }
-  for (const p of people) if (p.role === 'boss' && !p.dead && p.vis > .1 && p.wind > 0 && p.gun !== 'harpoon') { // about to charge, roll or swing
+  for (const p of people) if (p.role === 'boss' && !p.dead && p.vis > .1 && p.wind > 0 && p.gun !== 'harpoon' && !(p.den > 3 || bossG(p) > 2)) { // about to charge, roll or swing
     if (p.gun === 'pin' && hyp(p.x - P.x, p.y - P.y) < 48) { g.fillStyle = `rgba(255,70,50,${.16 + .1 * Math.sin(blink * 22)})`; g.strokeStyle = 'rgba(255,90,70,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, 38, 0, TAU); g.fill(); g.stroke(); continue; }
     const L = p.gun === 'fang' ? 230 : 190, a = p.a, d = ray(p.x, p.y, Math.cos(a), Math.sin(a), L, blocksWalk), w = p.gun === 'fang' ? 12 : 6; g.save(); g.translate(p.x, p.y); g.rotate(a); g.fillStyle = `rgba(255,70,50,${.16 + .1 * Math.sin(blink * 22)})`; g.fillRect(10, -w, Math.max(0, d - 10), w * 2); g.strokeStyle = 'rgba(255,90,70,.6)'; g.lineWidth = 1; g.strokeRect(10, -w, Math.max(0, d - 10), w * 2); g.restore(); }
   for (const p of people) if (p.role === 'boss' && p.down > 0 && !p.dead && p.vis > .1) for (let i = 0; i < 4; i++) { const a = blink * 5 + i * TAU / 4; g.fillStyle = '#ffe08a'; g.beginPath(); g.arc(p.x + Math.cos(a) * 11, p.y - 15 + Math.sin(a) * 4, 1.7, 0, TAU); g.fill(); }
-  for (const b of balls) if (on(b.x, b.y, 12)) { g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(b.x + 2, b.y + 3, 7, 5.4, 0, 0, TAU); g.fill(); g.fillStyle = '#5b2f86'; g.beginPath(); g.arc(b.x, b.y, 6.4, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(b.x - 2, b.y - 2.4, 2, 0, TAU); g.fill(); g.fillStyle = '#150b20'; for (const [u, v] of [[0, -2.4], [2.2, .4], [-1.6, .8]]) { const c = Math.cos(b.r), s = Math.sin(b.r); g.beginPath(); g.arc(b.x + u * c - v * s, b.y + u * s + v * c, .95, 0, TAU); g.fill(); } }
+  drawHaz(on); for (const b of balls) if (on(b.x, b.y, 12)) { g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(b.x + 2, b.y + 3, 7, 5.4, 0, 0, TAU); g.fill(); g.fillStyle = '#5b2f86'; g.beginPath(); g.arc(b.x, b.y, 6.4, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(b.x - 2, b.y - 2.4, 2, 0, TAU); g.fill(); g.fillStyle = '#150b20'; for (const [u, v] of [[0, -2.4], [2.2, .4], [-1.6, .8]]) { const c = Math.cos(b.r), s = Math.sin(b.r); g.beginPath(); g.arc(b.x + u * c - v * s, b.y + u * s + v * c, .95, 0, TAU); g.fill(); } }
 }
 function denHud(F) { // the boss's health across the top
   const p = people.find(p => p.role === 'boss' && !p.dead && p.mad && hyp(p.x - P.x, p.y - P.y) < 560); if (!p) return; const G0 = (buildings[p.b] || {}).den - 1; if (!(G0 >= 0)) return; const w = Math.min(340, view.w * .27), x = view.w / 2 - w / 2, y = NET.live ? 80 : 70, k = clamp(p.hp / bossHp(G0), 0, 1); p.bar = p.bar === undefined ? k : lerp(p.bar, k, .08);
-  g.textAlign = 'center'; tx2(GANGS[G0].boss + ', ' + GANGS[G0].name + ' boss', view.w / 2, y - 8, F(21), '#f3ead4'); g.fillStyle = 'rgba(14,13,16,.85)'; g.fillRect(x - 3, y - 3, w + 6, 16); g.fillStyle = 'rgba(243,234,212,.55)'; g.fillRect(x, y, w * p.bar, 10); g.fillStyle = GANGS[G0].l; g.fillRect(x, y, w * k, 10);
+  g.textAlign = 'center'; tx2(GANGS[G0].boss + ', ' + (GANGS[G0].s || GANGS[G0].name) + ' boss', view.w / 2, y - 8, F(21), '#f3ead4'); g.fillStyle = 'rgba(14,13,16,.85)'; g.fillRect(x - 3, y - 3, w + 6, 16); g.fillStyle = 'rgba(243,234,212,.55)'; g.fillRect(x, y, w * p.bar, 10); g.fillStyle = GANGS[G0].l; g.fillRect(x, y, w * k, 10);
 }

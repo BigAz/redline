@@ -181,6 +181,12 @@ const GUNS = [
   { id: 'rocket', name: 'Rocket launcher', dmg: 0, blast: 1, big: 1.8, pow: 3, rate: 1.2, mag: 1, spread: .006, turn: 1.5, reload: 2.4, kick: 12, v: 640, far: 1.7, len: 20, snd: 'whoosh', odd: 1, fx: 'rocket', price: 950000, ammo: 6, ammoCost: 2400 },
   { id: 'storm', name: 'The Storm', dmg: 20, pellets: 9, rate: .17, mag: 32, spread: .15, turn: 2.2, reload: 2.6, kick: 6, auto: 1, len: 16, snd: 'shotgun', price: 1200000, ammo: 64, ammoCost: 900 },
   { id: 'rail', name: 'Railgun', dmg: 900, rate: 1.5, mag: 4, spread: 0, turn: 1.7, reload: 2.8, kick: 14, thru: 1, pc: 1, wl: 4, v: 2600, far: .95, len: 22, snd: 'rail', odd: 1, fx: 'rail', price: 1600000, ammo: 12, ammoCost: 1800 },
+  // from the bosses farther out. See turf.js
+  { id: 'inkgun', name: 'The Ink Gun', dmg: 58, stun: 1.7, rate: .3, mag: 14, spread: .02, turn: 3.6, reload: 1.6, kick: 3, car: 1, hand: 1, len: 9, snd: 'thump', odd: 1, fx: 'ink', v: 620, price: 60000, ammo: 42, ammoCost: 160, prize: 1 },
+  { id: 'bubbly', name: 'The Bubbly', dmg: 118, bn: 3, rate: .34, mag: 12, spread: .02, turn: 3.6, reload: 1.7, kick: 6, car: 1, hand: 1, far: 1.4, len: 9, snd: 'pop', odd: 1, fx: 'cork', price: 110000, ammo: 36, ammoCost: 240, prize: 1 },
+  { id: 'doubles', name: 'The Doubles', dmg: 52, burn: 5, rate: .26, mag: 12, spread: .04, turn: 3.8, reload: 2, kick: 3, auto: 1, car: 1, hand: 1, dual: 1, len: 7, snd: 'whoosh', v: 560, far: 1.3, odd: 1, fx: 'flare', price: 150000, ammo: 36, ammoCost: 280, prize: 1 },
+  { id: 'carryon', name: 'The Carry-On', dmg: 0, blast: 1, big: 1.1, pow: 1.6, rate: .55, mag: 5, spread: .02, turn: 2, reload: 3, kick: 7, len: 13, snd: 'thump', odd: 1, fx: 'case', price: 420000, ammo: 15, ammoCost: 1400, prize: 1 },
+  { id: 'worm', name: 'The Worm', dmg: 27, rate: .06, mag: 45, spread: .06, turn: 4.4, reload: 1.2, kick: 1.1, auto: 1, car: 1, hand: 1, quiet: 1, len: 9, snd: 'pip', odd: 1, price: 90000, ammo: 135, ammoCost: 220, prize: 1 },
 ];
 // Things you swing. reach = how far, r = how wide, stun = seconds they stay down, at = who sells it. Press 1 again to switch.
 const MELEE = [
@@ -194,6 +200,7 @@ const MELEE = [
   { id: 'baton', name: 'Stun baton', dmg: 30, rate: .55, reach: 17, r: 15, stun: 2.6, len: 9, c: '#3a6ad0', price: 2200, at: 'guns', hm: 3, text: 'They go down and stay down for a bit.' },
   { id: 'katana', name: 'Katana', dmg: 125, rate: .46, reach: 23, r: 20, sweep: 1, len: 17, c: '#e4ebee', price: 9000, at: 'guns', hm: 5, quiet: 1, text: 'Long reach, clean cut. Hits everyone in front of you.' },
   { id: 'pin', name: 'The Kingpin’s pin', dmg: 110, rate: .62, reach: 21, r: 20, stun: 2, sweep: 1, len: 13, c: '#f0eadc', price: 12000, at: 'boss', text: 'A bowling pin the size of your leg.' },
+  { id: 'scythe', name: 'Old Harrow’s scythe', dmg: 175, rate: .74, reach: 27, r: 27, stun: .5, sweep: 1, len: 20, c: '#cfd8dc', price: 40000, at: 'boss', quiet: 1, text: 'Hits everybody in a big half circle. Nobody hears it.' },
 ];
 // Gun mods. price is a share of the gun's price (k), never less than min
 const MODS = [

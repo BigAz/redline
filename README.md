@@ -304,7 +304,8 @@ Every part of town from Southgate on has a small bank or something like it: cred
 
 1. Cut the wires on the alarm box outside if you want it quiet.
 2. Put the drill on the vault door. It takes about 40 seconds and jams twice, so stay close. Everybody inside can hear it.
-3. Opening the vault sets off the alarm. Fill your bags and go. A vault pays about a fifth to a third of the next home, more than you can carry in one trip.
+3. Opening the vault sets off the alarm. Fill your bags and go. There's a stack of gold, a safe or three, a strongbox and a wall of deposit boxes. A vault pays about a fifth to a third of the next home, and it's more than you can carry in one trip.
+4. **The first time you get into each vault there's a gun in one of the deposit boxes.** Every bank has a different one.
 
 They fill it up again after about 40 minutes of play. At night the tellers are gone and there's only a guard.
 
@@ -333,6 +334,7 @@ Every couple of minutes something goes on near you. A white **!** on the small m
 - **Cheap car.** It's stolen, so the cops look for it for a few minutes. After that it's yours.
 - **Needs a driver.** Somebody just robbed a store and his ride left. Lose the cops and he splits it with you.
 - **Cash in the street.** Grab it before everybody else does.
+- **The Early Birds.** Another crew is robbing a place near you. See Gangs and hideouts.
 
 ## Driving
 Cars have weight, and every tire only holds so much.
@@ -341,8 +343,11 @@ Cars have weight, and every tire only holds so much.
 - **Space locks the back wheels,** so the back swings around. Strong cars spin their wheels when you floor it.
 - **Grass and sand** slow you down and hold less. The Trailhead, the Dustdevil, Big Betty and the other tough ones don't mind as much.
 - **Crashes show where you got hit.** The metal folds in, headlights break, and a hit on the corner spins the car. Really beat-up cars lose power.
+- **Cars flip.** Hit one hard in the side and it rolls. If it lands on its roof it burns and blows up. Your own car always lands on its wheels.
+- **Explosions** throw cars and people, and wrecks set off the cars next to them.
+- **Close calls.** Squeeze past another car at full speed and time slows down for a second.
 - Brake lights, reverse lights and turn signals all work. Your speed and gear are next to your health.
-- **Guns out of the window.** With a gun in your hand, it hangs out of your window. When a passenger starts shooting, they open the door and hang out of it with one hand on the roof. They can use any gun except the minigun, but they're easier to hit out there. If a friend from the crew rides with you, they shoot back when somebody shoots at you, and your heist crew does it on the way home.
+- **Guns out of the window.** With a gun in your hand, your arm hangs out of the window with it. The driver never leaves the seat. When a passenger starts shooting, they open the door and hang out of it with one hand on the roof. They can use any gun except the minigun, but they're easier to hit out there. If a friend from the crew rides with you, they shoot back when somebody shoots at you, and your heist crew does it on the way home.
 
 ## Weather
 Clouds move over the city with the wind, so it can rain on one street and be dry a few blocks away. You can drive out of the rain, or watch it come in on the pause map, where it shows up in blue with the weather and the temperature in the corner. The Flats still gets the most rain and Downtown the most sun. Everybody online gets the same weather.
@@ -482,6 +487,8 @@ Buy your first home and Gerald turns up outside it. Talk to him to hire a crew: 
 
 You can bring three, and **six once you have the Paper Row loft** in chapter 7, because the later heists are bigger. Two people with the same job help each other: two drivers bring a tougher van, two hackers buy more time, two safecrackers work faster and two shooters draw more fire. In a crew of more than three, everybody takes a smaller share.
 
+**They carry bags too.** On a heist, walk up to one of them and hold E to hand over a bag, or throw it to them with G. Two bags each. It counts as part of the take right away.
+
 ## The big scores
 Every home after the garage comes with one big heist. They're all up on Gerald's board, with what they pay and a prize you can't buy anywhere. Each one pays for a good part of the next home.
 
@@ -554,17 +561,33 @@ Nobody comes until somebody sets off the alarm. Then everybody gets the same cou
 If it goes wrong, everything you set up still counts. Talk to Gerald and go again. Each place needs 15 minutes to restock before you can hit it twice.
 
 ## Gangs and hideouts
-Three gangs run the first three areas: Dogtooth in The Flats, Tidewater in Northside Yards and Nine Pins in Southgate. They stand around on street corners next to a stash. Hang around, pull a gun or touch the stash and they fight.
+Eight gangs run the city, and each one has its own area. They stand around on street corners next to a stash. Hang around, pull a gun or touch the stash and they fight.
+
+| Gang | Where | Boss | Watch out for |
+|---|---|---|---|
+| Dogtooth | The Flats | Fang | He charges. Step aside and he hits the wall, and he's stunned |
+| Tidewater | Northside Yards | Riptide | A harpoon with a laser, and backup when he's hurt |
+| Nine Pins | Southgate | The Kingpin | Bowling balls that bounce off walls, and a giant pin up close |
+| The Scarecrows | A barn in Millbrook | Old Harrow | A scythe that hits everything around him, crows, and then he turns the lights off |
+| The Paper Cuts | A print shop on Paper Row | Mister Ink | Bottles of ink. Get hit and you can't see |
+| Velvet Rope | A club on the Strip | The Doorman | He pulls you in with a rope, then throws you out |
+| The Stuntmen | A film set in Silver Canyon | Take Two | He sets the floor on fire, and he gets up again. So does half his crew |
+| Lost Luggage | A baggage hall at Skyport | Carousel | Suitcases that tick |
 
 Each gang also has a hideout. Beat one of their street crews and you find the address, or just drive past it. Inside there's contraband, cash tables, a safe, a strongbox and a gun locker with ammo and a vest.
 
 - The yellow ring over somebody's head means they're about to notice you. One hit from behind takes down anyone who hasn't.
 - The back door is locked, but you can kick it in.
-- **Fang** (Dogtooth) charges. Step aside and he hits the wall, and he's stunned.
-- **Riptide** (Tidewater) lines up a harpoon with a laser, and calls for backup when he's hurt.
-- **The Kingpin** (Nine Pins) rolls bowling balls that bounce off walls, and swings a giant pin up close.
+- **Stash houses.** Every gang keeps a smaller place in another part of town. Beat two of their street crews or drive past to find it. Clean it out and their boss is a lot weaker for 15 minutes.
 - The first time you beat a boss you get his weapon. You can't buy those.
 - Drop the boss and the whole gang leaves for 20 minutes, corners included. Then they're back with new stuff and a tougher boss.
+
+### The Early Birds
+Another crew that robs the same places you do, starting in chapter 3. Sometimes you catch them loading a bank into their yellow van. Sometimes the vault's already empty and the van's leaving.
+
+- Stop the van and everything in it is yours. Shoot it, ram it, flip it or pop its tires.
+- Let it go and they keep it. The game keeps score.
+- Beat them three times and you find out where they live. Their boss is Robin, and everything they beat you to is in there.
 
 ## Security
 Richer places hire better guards: shields that stop bullets from the front, sharpshooters with a laser, and fast ones with SMGs.
@@ -579,6 +602,15 @@ They drive along the streets, brake for corners, and send a second car around to
 **They come in after you.** Walk into a building with a gun and start shooting, and the cops don't wait on the sidewalk. They line up at the door for a second and go in together. When there are enough of them, one watches the back door. Duck out of sight in there and they check it room by room for about 25 seconds before they give up. Slip out another way and you can still lose them.
 
 You can drive through shop and house windows and doors, but it's loud, and it sets off the alarm if there is one.
+
+### 4 and 5 stars
+- **A helicopter** comes looking for you. Its light keeps the cops on you. Get under a roof for a few seconds and it gives up, or shoot it down: point your gun at it and keep firing. At 5 stars there's a sniper in it, so watch the red laser.
+- **SWAT vans** try to drive right through you.
+- **Cops slide over parked cars,** and jump on your hood when you go slow. Swerve or slam the brakes to throw them off.
+- **Get away from 5 stars** and you get paid by the people who bet on you. The pause menu keeps count.
+
+### Slow motion
+Time slows down when you drop the last one in a fight, take out a boss, shoot down the helicopter or barely miss something. You can turn it off in the options. Online it's only the camera and the sound, so nobody else slows down with you.
 
 ## Sound
 

@@ -139,6 +139,7 @@ function drawOps(on) {
   if (l) drawGates(l, on); drawPlaced(on);
 }
 function drawOver(on) { // on top of everything else: the helicopter and its light
+  drawHeli(on);
   const h = live() && H.heli; if (!h) return; if (guest() && h.nx !== undefined) { h.x = lerp(h.x, h.nx, .15); h.y = lerp(h.y, h.ny, .15); } if (!on(h.x, h.y, 260)) return; g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createRadialGradient(h.x, h.y, 20, h.x, h.y, 140); q.addColorStop(0, 'rgba(255,250,220,.5)'); q.addColorStop(.75, 'rgba(255,250,220,.22)'); q.addColorStop(1, 'rgba(255,250,220,0)'); g.fillStyle = q; g.beginPath(); g.arc(h.x, h.y, 140, 0, TAU); g.fill(); g.restore(); const x = h.x + 60, y = h.y - 90; g.save(); g.translate(x, y); g.rotate(h.a + Math.PI / 2); g.fillStyle = '#17202b'; g.beginPath(); g.ellipse(0, 0, 13, 24, 0, 0, TAU); g.fill(); g.fillRect(-3, 18, 6, 44); g.fillRect(-12, 56, 24, 5); g.fillStyle = '#7fb0d0'; g.beginPath(); g.ellipse(0, -12, 8, 9, 0, 0, TAU); g.fill(); g.fillStyle = Math.sin(blink * 10) > 0 ? '#ff4a38' : '#6f93ff'; g.fillRect(-3, 4, 6, 4); g.rotate(blink * 26); g.fillStyle = 'rgba(200,208,214,.6)'; g.fillRect(-58, -2, 116, 4); g.fillRect(-2, -58, 4, 116); g.restore(); if ((H.hs = (H.hs || 0) - 1) < 0) { H.hs = 9; snd.play('thud', h.x, h.y); }
 }
 function outTiles(b) { // the solid parts nobody can see from inside, so the outside shows up right next to the walls

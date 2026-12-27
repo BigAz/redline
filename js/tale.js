@@ -29,7 +29,7 @@ function ringTick(dt) {
   const t = tale(), r = TL.ring; if (r) { // it rings for a while. Pick up, or don't
     const D = hyp(r.p.x - ME.x, r.p.y - ME.y); r.t -= dt; if ((r.s -= dt) <= 0) { r.s = 3.1; if (D < 520 || !r.far) snd.play('ring', r.p.x, r.p.y); else snd.near('ring', ME.x, ME.y, .3); }
     if (r.far) { if (r.p.down || r.t < -3) TL.ring = null; return; } // somebody else's phone. Whoever it started ringing for says when it stops
-    if (r.p.down || r.t <= 0 || !someoneNear(r.p) || standing().every(q => q === ME) && (hunted() || live() || ME.dead)) { if (r.t <= 0) t.missed++; TL.ring = null; TL.next = st.played + (r.t <= 0 ? 130 : 50); NET.all('rs'); } return;
+    if (r.p.down || r.t <= 0 || !someoneNear(r.p) || standing().every(q => q === ME) && (hunted() || live() || ME.dead)) { if (r.t <= 0) t.missed++; TL.ring = null; TL.next = st.played + (r.t <= 0 ? 130 : 50); NET.all('rns'); } return;
   }
   if (TL.call || t.out || st.played < TL.next || (TL.look = (TL.look || 0) - dt) > 0) return; TL.look = .5; if (hunted() || live() || ME.dead || deepAt(ME) || !quietNow() || ME.car && hyp(ME.car.vx, ME.car.vy) > 190) return;
   const p = PHONES.filter(p => { const d = hyp(p.x - ME.x, p.y - ME.y); return !p.down && d > 40 && d < 290 && isOpenAt(p.x, p.y); }).sort((a, b) => hyp(a.x - ME.x, a.y - ME.y) - hyp(b.x - ME.x, b.y - ME.y))[0]; if (!p) return; const c = nextCall(); if (!c) { TL.next = st.played + 60; return; }
