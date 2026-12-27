@@ -159,6 +159,7 @@ The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutar
 | E | Use, buy, sell, stow bags |
 | Shift | Run |
 | Z | Sneak on foot. Press it again to stop, or run |
+| I or Tab | Your inventory |
 | Right click or C (hold) | Aim. The camera slides out ahead of you and your shots are tighter, but you can't see beside you, and you walk slower |
 | Space in a car | Handbrake |
 | 1 to 5, Q | Switch weapons. 1 is melee, press it again to swap |
@@ -179,6 +180,7 @@ Open the same link on your phone and turn it sideways. The touch controls show u
 - **Buttons** only show up when they do something. The red one is for tapping (smash, grab, break free), the dark one is for using things. Hold it if it fills up.
 - In a car there's **Brake** (keep holding it to back up) and **Drift**.
 - **The mask button:** tap it to put your mask on or take it off, hold it to change clothes. It shows up once you own a mask or picked a spare outfit.
+- **The backpack button** opens your inventory.
 - Tap the small map to pause, and tap your gun to switch weapons.
 - **Full screen:** Android does it when you press Play. On an iPhone, tap Share, then Add to Home Screen, and open it from there.
 
@@ -201,9 +203,19 @@ Connect an Xbox, PlayStation or Switch Pro controller to your computer or phone 
 | LB | L1 | Mask, hold to change clothes | Reload |
 | D-pad | D-pad | Left smoke bomb, right flashbang, up crooked dispatcher, down fake plates | Left and right change the radio station |
 | Menu | Options | Pause | Pause |
-| View | Create | Next GPS place | Next GPS place |
+| View | Create | Your inventory | Next GPS place |
 
 In menus the left stick or the D-pad moves around, A picks, B goes back, LB and RB switch tabs, and X buys. On the map, the right stick moves it, LT and RT zoom, and X drops a pin in the middle. Vibration can be turned off in the options. Browsers don't let a controller turn the sound on, so click the screen once if it's quiet.
+
+## Your inventory
+Press I (or Tab) and everything you've got on you is laid out on a canvas gear roll: your guns with their ammo and attachments, what you swing, what's in your pockets, your clothes, your vest, and both bags with every piece in them. You're standing next to it, wearing and holding what you really have on.
+
+- Pick something up to see what it does, then use it right there: hold it, put it away, use a smoke bomb, put your mask on, change into your spare clothes, drop a bag, move something to the other bag or put one thing down. Two quick clicks does the obvious thing.
+- Loot shows what it's worth, how much room it takes, and who pays the most for it.
+- Next to your own car there's a button for the trunk, and at home there's one for the gun rack.
+- Alone, the game waits while you look. Online the city keeps going.
+
+**You can see it on you too.** Whatever you hold has its own model, with the attachments on it. Your other long guns ride on your back, a handgun sits on your hip and your vest goes over your clothes. Friends see all of it.
 
 ## The menus are places
 Pick something up to look at it.
@@ -493,6 +505,6 @@ The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rai
 **Voices:** everybody who talks is recorded with [ElevenLabs](https://elevenlabs.io).
 
 ## Tweaking it
-Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The store protections and one-time items are in `js/dark.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` and `js/prep.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, Chromebook mode in `js/lite.js`, alarm boxes, witnesses and sneaking in `js/stealth.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, faces, homes) are in `js/looks.js`. What you can steal in each area, and the pictures of it, are in `js/goods.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The store protections and one-time items are in `js/dark.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` and `js/prep.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, Chromebook mode in `js/lite.js`, alarm boxes, witnesses and sneaking in `js/stealth.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, faces, homes) are in `js/looks.js`. The inventory is in `js/inv.js`, and how guns and melee weapons look in your hands from above is in `js/models.js`. What you can steal in each area, and the pictures of it, are in `js/goods.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 
 The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.
