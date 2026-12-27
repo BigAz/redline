@@ -164,7 +164,7 @@ const goodAt = (o, b, i) => { const l = goodsOf(o, b); return l.length ? l[(i ||
 /* ---------- the pictures, ready to draw in the world ---------- */
 const PICS = new Map();
 function lootPic(n) {
-  let q = PICS.get(n); if (q === undefined) { PICS.set(n, q = null); const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 84; x.shadowColor = 'rgba(10,8,6,.85)'; x.shadowBlur = 4; x.drawImage(im, 6, 6, 72, 72); x.shadowBlur = 0; x.drawImage(im, 6, 6, 72, 72); PICS.set(n, c); }; const s = LOOK.withDefs(LOOK.loot(n)); im.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', s.includes('xmlns') ? '<svg width="72" height="72" ' : '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" ')); } return q;
+  let q = PICS.get(n); if (q === undefined) { PICS.set(n, q = null); const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 84; x.shadowColor = 'rgba(10,8,6,.4)'; x.shadowBlur = 3; x.shadowOffsetY = 2.5; x.drawImage(im, 6, 6, 72, 72); PICS.set(n, c); }; const s = LOOK.withDefs(LOOK.loot(n)); im.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', s.includes('xmlns') ? '<svg width="72" height="72" ' : '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" ')); } return q;
 }
 const putPic = (n, x, y, s, a = 0) => { const q = lootPic(n); if (!q) return; const z = s * 84 / 72; if (a) { g.save(); g.translate(x, y); g.rotate(a); g.drawImage(q, -z / 2, -z / 2, z, z); g.restore(); } else g.drawImage(q, x - z / 2, y - z / 2, z, z); };
 function drawGood(o, box, left) { // true if it drew it. (0, 0) is the middle of the thing
