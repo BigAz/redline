@@ -46,7 +46,7 @@ copCarAI = function (c, dt) {
   if (c.crew && (clear || (!unseen && lastSeen < 2.5 && D < 320 * fogK() && P.car && los(c.x, c.y, P.x, P.y)))) see(); // an empty cop car can't see you
   if (level() === 0) { c.hunting = 0; if (c.crew && !people.some(p => p.car0 === c && !p.dead && !p.gone) && backOnPatrol(c)) return; c.thr = 0; c.brake = v > 20; if (v < 10 && D > viewR() + 100) c.gone = 1; return; }
   const slow = !P.car || hyp(P.car.vx, P.car.vy) < 45, near = hyp(lk.x - c.x, lk.y - c.y), cell = carF[(c.y / T / 2 | 0) * CW + (c.x / T / 2 | 0)], there = unseen && (hyp(lost.x - c.x, lost.y - c.y) < 150 || (cell >= 0 && cell < 9 && hyp(lost.x - c.x, lost.y - c.y) < 420));
-  if (c.crew && (unseen ? there : slow && near < 175 && lastSeen < 6)) { c.hunting = 0; c.out = 1; c.thr = v > 25 ? -1 : 0; c.brake = 1; c.st = 0; if (v < 45) { let n = Math.min(c.crew, COPFOOT[level()] - onFoot()); for (; n > 0; n--) { const s = c.crew-- > 1 ? 1 : -1; mkCop(c.x - Math.sin(c.a) * s * 20, c.y + Math.cos(c.a) * s * 20, c); } } return; }
+  if (c.crew && (unseen ? there : slow && near < (!P.car && bAt(lk.x, lk.y) ? 300 : 175) && lastSeen < 6)) { c.hunting = 0; c.out = 1; c.thr = v > 25 ? -1 : 0; c.brake = 1; c.st = 0; if (v < 45) { let n = Math.min(c.crew, COPFOOT[level()] - onFoot()); for (; n > 0; n--) { const s = c.crew-- > 1 ? 1 : -1; mkCop(c.x - Math.sin(c.a) * s * 20, c.y + Math.cos(c.a) * s * 20, c); } } return; }
   if (!c.crew) { // nobody in it right now
     c.thr = 0; c.brake = 1; c.st = 0; const mine = people.filter(p => p.car0 === c && !p.dead); if (D > viewR() + 120 && !mine.length) c.gone = 1; c.callT = !slow && !unseen && mine.length && D > 220 ? (c.callT || 0) + dt : 0; if ((c.callT > 3 || c.callT && D > viewR()) && mine.every(p => hyp(p.x - c.x, p.y - c.y) < 40 || !seenBy(p.x, p.y, 10))) { mine.forEach(p => p.gone = 1); c.crew = mine.length; c.callT = 0; } return;
   }
@@ -81,7 +81,7 @@ function exitsOf(b) { // the ways out of a building
 const FR2 = 34, FW2 = FR2 * 2 + 1, q2 = new Int32Array(FW2 * FW2);
 function goTo(p, x, y, sp, dt) { // walk there, round corners and through doors
   if (hyp(x - p.x, y - p.y) < 260 && los(p.x, p.y, x, y, blocksWalk)) { chaseStep(p, { x, y }, sp, dt); return; }
-  if (!p.fd || hyp(x - p.fgx, y - p.fgy) > 24 || time > p.fdT) { p.fdT = time + 2.5; p.fgx = x; p.fgy = y; const F = p.fd = p.fd || new Int16Array(FW2 * FW2); F.fill(-1); const X = p.fdx = (x / T | 0) - FR2, Y = p.fdy = (y / T | 0) - FR2; let h = 0, t = 0; const c = FR2 * FW2 + FR2; F[c] = 0; q2[t++] = c; while (h < t) { const i = q2[h++], a = i % FW2, b = i / FW2 | 0; for (let k = 0; k < 4; k++) { const u = a + (k === 0) - (k === 1), v = b + (k === 2) - (k === 3); if (u < 0 || v < 0 || u >= FW2 || v >= FW2) continue; const j = v * FW2 + u; if (F[j] >= 0 || !inMap(X + u, Y + v) || !wayCell(idx(X + u, Y + v))) continue; F[j] = F[i] + 1; q2[t++] = j; } } }
+  if (!p.fd || hyp(x - p.fgx, y - p.fgy) > 24 || time > p.fdT) { p.fdT = time + 2.5; p.fgx = x; p.fgy = y; const F = p.fd = p.fd || new Int16Array(FW2 * FW2); F.fill(-1); const X = p.fdx = (x / T | 0) - FR2, Y = p.fdy = (y / T | 0) - FR2; let h = 0, t = 0; const c = FR2 * FW2 + FR2; F[c] = 0; q2[t++] = c; while (h < t) { const i = q2[h++], a = i % FW2, b = i / FW2 | 0; for (let k = 0; k < 4; k++) { const u = a + (k === 0) - (k === 1), v = b + (k === 2) - (k === 3); if (u < 0 || v < 0 || u >= FW2 || v >= FW2) continue; const j = v * FW2 + u; if (F[j] >= 0 || !inMap(X + u, Y + v) || !(time < kickT ? footOK(solid[idx(X + u, Y + v)]) : wayCell(idx(X + u, Y + v)))) continue; F[j] = F[i] + 1; q2[t++] = j; } } }
   const a = (p.x / T | 0) - p.fdx, b = (p.y / T | 0) - p.fdy, f = (u, v) => u < 0 || v < 0 || u >= FW2 || v >= FW2 || p.fd[v * FW2 + u] < 0 ? 9999 : p.fd[v * FW2 + u]; let best = f(a, b), bx = 0, by = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (!i && !j || i && j && (f(a + i, b) > 9998 || f(a, b + j) > 9998)) continue; const v = f(a + i, b + j) + (i && j ? .4 : 0); if (v < best) { best = v; bx = i; by = j; } }
   chaseStep(p, bx || by ? { x: (a + p.fdx + bx + .5) * T, y: (b + p.fdy + by + .5) * T } : { x, y }, sp, dt);
 }
@@ -98,6 +98,26 @@ function clearShot(p) { // don't shoot through your partner
 function surround(p, D) { // everybody comes from a different side
   const l = people.filter(q => q.kind === 'cop' && !q.dead && ours(q) && hyp(q.x - P.x, q.y - P.y) < 260); if (l.length < 2 || D < 46 || P.car) return P; const base = Math.atan2(l[0].y - P.y, l[0].x - P.x), k = l.indexOf(p), a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.min(1.5, TAU / l.length), r = clamp(D * .5 - 14, 0, 74), x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r; return los(p.x, p.y, x, y, blocksWalk) ? { x, y } : P;
 }
+function stays(p, b) { // does this one watch a door? Only when there's another way out, two others are going in, and not forever
+  if (!p.hold || bAt(p.x, p.y) === b.id) return false; const l = exitsOf(b); if (l.length < 2 || people.filter(q => q !== p && q.kind === 'cop' && !q.dead && !q.gone && !q.hold && ours(q) && hyp(q.x - p.x, q.y - p.y) < 420).length < 2) return false;
+  if (p.postB !== b.id || !l[p.post]) { const taken = i => people.some(q => q !== p && q.post === i && q.postB === b.id && !q.dead && !q.gone), f = frontDoor(b), o = l.map((e, i) => [hyp(e.x - f.x, e.y - f.y), i]).filter(e => !taken(e[1]) && e[0] > 60).sort((a, c) => c[0] - a[0]); p.postB = b.id; p.post = o.length ? o[0][1] : -1; p.postT = time + 18; } return !!l[p.post] && time < p.postT;
+}
+/* ---------- going in after you ---------- */
+const SIEGE = 26, GOSAY = ['Go, go, go!', 'We’re going in!', 'Police! Nobody move!', 'Move in! Move in!'], RAIDB = q => { const b = buildings[bAt(q.x, q.y)]; return b && !b.tower && !b.home && !deepAt(q) ? b : null; };
+const inThere = b => people.some(q => q.kind === 'cop' && !q.dead && !q.gone && ours(q) && bAt(q.x, q.y) === b.id);
+function raidTick(dt) { // you ducked out of sight, but you're still in the building they saw you in. They're not going to forget that
+  const b = !unseen && heat > 0 && !mark.car && !mark.dead && RAIDB(lost); if (!b || bAt(mark.x, mark.y) !== b.id) { lost.sg = null; return; } if (!lost.sg || lost.sg.b !== b.id) lost.sg = { b: b.id, t: SIEGE, x: lost.x, y: lost.y, l: null, done: new Set() }; if (lastSeen < 1) { lost.sg.t = SIEGE; lost.sg.done.clear(); return; }
+  if (!people.some(q => q.kind === 'cop' && !q.dead && ours(q) && hyp(q.x - lost.x, q.y - lost.y) < 480) && !cars.some(c => c.ai === 'cop' && c.crew && !c.boom && ours(c) && hyp(c.x - lost.x, c.y - lost.y) < 700)) return; if ((lost.sg.t -= dt) > 0) { lastSeen = Math.min(lastSeen, 4.200); if (!inThere(b)) { lk.x = lost.x; lk.y = lost.y; huntT = 1; } }
+}
+function roomAI(p, dt) { // room by room until they find you
+  const s = lost.sg; if (!s || !(s.t > 0) || lastSeen < 2.500 || bAt(p.x, p.y) !== s.b) return false; if (p.look2 > 0) { p.look2 -= dt; p.a += Math.sin(time * 2.6 + p.nid) * dt * 3; return true; } const l = sweepSpots(s).filter(q => q.inn); if (!l.length) return false;
+  if (!p.rq || p.rs !== s) { let c = l.filter(q => !s.done.has(q)); if (!c.length) { s.done.clear(); c = l; } p.rs = s; p.rq = c.reduce((a, q) => hyp(q.x - p.x, q.y - p.y) < hyp(a.x - p.x, a.y - p.y) ? q : a); s.done.add(p.rq); p.rqT = 7; }
+  if (hyp(p.rq.x - p.x, p.rq.y - p.y) < 15 || (p.rqT -= dt) < 0) { p.rq = null; p.look2 = .45 + R() * .6; if (R() < .3) evSay(p, pick(['Clear!', 'He’s in here somewhere.', 'Check the back.', 'Come out with your hands up!']), '#9ab8ff'); return true; } goTo(p, p.rq.x, p.rq.y, 76, dt); return true;
+}
+function raid(p, dt, b, shot) { // through the door together, shooting if they can see you. True: this one's busy going in
+  let dr = null; if (bAt(p.x, p.y) !== b.id) { const e = dr = exitsOf(b).reduce((a, q) => !a || hyp(q.x - p.x, q.y - p.y) < hyp(a.x - p.x, a.y - p.y) ? q : a, null); if (e && hyp(e.x - p.x, e.y - p.y) < 42) { if (!(time - (b.goT || -99) < 30) || b.goT > time + 5) { const more = people.some(q => q !== p && q.kind === 'cop' && !q.dead && ours(q) && hyp(q.x - p.x, q.y - p.y) < 300 && hyp(q.x - e.x, q.y - e.y) > 60); b.goT = time + (more ? 1.300 : .5); evSay(p, pick(GOSAY), '#9ab8ff'); } if (time < b.goT) { p.a += clamp(angd(p.a, Math.atan2(e.dy - p.y, e.dx - p.x)), -5 * dt, 5 * dt); return true; } } }
+  const s = footStep(p) || dr && { x: dr.dx, y: dr.dy }; if (!s) return false; if (!shot) { chaseStep(p, s, winded(p, dt) + 8, dt); return true; } const a = Math.atan2(s.y - p.y, s.x - p.x); p.x += Math.cos(a) * 76 * dt; p.y += Math.sin(a) * 76 * dt; p.walk += 76 * dt; return true;
+}
 copAI = function (p, dt, D) {
   p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (level() > 0 && unseen && lost.sw && lost.sw.t > 0 && !p.swp && hyp(p.x - lost.x, p.y - lost.y) < 520) p.swp = lost.sw; if (level() === 0 && sweepAI(p, dt, D)) return; if (level() === 0) { if (backToCar(p, dt)) return; move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
   if (p.side === undefined) { p.side = copN++ % 2 ? 1 : -1; p.hold = copN % 2 === 0; }
@@ -105,16 +125,19 @@ copAI = function (p, dt, D) {
   if (p.sees && !P.dead && spots(p, D, P.car ? 420 : 300)) {
     see(); p.hq = null; if (D < 265 && !deadly()) { arrestAI(p, dt, D); return; } p.zap = 0; if (D < 265) {
       const ok = clearShot(p); if (ok) fireAt(p, D, dt); else p.a += clamp(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x)), -4 * dt, 4 * dt); const to = Math.atan2(P.y - p.y, P.x - p.x), aimed = P.gun !== 'fists' && !P.car && Math.abs(angd(P.a, to + Math.PI)) < .22;
-      const go = (a, v) => { const x = p.x + Math.cos(a) * 12, y = p.y + Math.sin(a) * 12; if (blocksWalk(tileAt(x, y))) { p.side = -p.side; return; } p.x += Math.cos(a) * v * dt; p.y += Math.sin(a) * v * dt; p.walk += v * dt; };
-      if (p.hp < 25 && D < 170) go(to + Math.PI, 70); // hurt: back off, keep shooting
+      const rb = !P.car && RAIDB(P), go = (a, v) => { const x = p.x + Math.cos(a) * 12, y = p.y + Math.sin(a) * 12; if (blocksWalk(tileAt(x, y))) { p.side = -p.side; return; } p.x += Math.cos(a) * v * dt; p.y += Math.sin(a) * v * dt; p.walk += v * dt; };
+      if (p.hp < 25 && D < 170 && !(rb && bAt(p.x, p.y) !== rb.id)) go(to + Math.PI, 70); // hurt: back off, keep shooting
+      else if (rb && !stays(p, rb) && (bAt(p.x, p.y) !== rb.id || D > 78 && !aimed) && raid(p, dt, rb, 1)) return; // you're in a building: they come in, they don't shoot from the sidewalk
       else if (aimed || !ok) go(to + p.side * 1.45, 74); // you're aiming at them, or a partner's in the way: step aside
       else if (D > 130) go(to + p.side * .65, 58); // spread out and close in from the sides
       else go(to + p.side * Math.PI / 2, 26); return;
     }
   }
   if (unseen && sweepAI(p, dt, D)) return;
-  const b = buildings[bAt(lk.x, lk.y)]; // you're inside: half of them take a door each, the rest come in
-  if (b && !b.tower && p.hold && bAt(p.x, p.y) !== b.id && lastSeen < 16) { const l = exitsOf(b), taken = i => people.some(q => q !== p && q.post === i && q.postB === b.id && !q.dead && !q.gone); if (p.postB !== b.id || !l[p.post]) { const o = l.map((e, i) => [hyp(e.x - p.x, e.y - p.y), i]).filter(e => !taken(e[1])).sort((a, c) => c[0] - a[0]); p.postB = b.id; p.post = o.length ? o[0][1] : -1; } const e = l[p.post]; if (e) { if (hyp(e.x - p.x, e.y - p.y) < 13) p.a += clamp(angd(p.a, Math.atan2(e.dy - p.y, e.dx - p.x)), -4 * dt, 4 * dt); else goTo(p, e.x, e.y, 88, dt); return; } }
+  const b = RAIDB(lastSeen > 3 ? lost : lk); if (b && !unseen && lastSeen < 16) { // you're inside. With enough of them one takes the back door, the rest come in
+    if (stays(p, b)) { const l = exitsOf(b), e = l[p.post]; if (e) { if (hyp(e.x - p.x, e.y - p.y) < 13) p.a += clamp(angd(p.a, Math.atan2(e.dy - p.y, e.dx - p.x)), -4 * dt, 4 * dt); else goTo(p, e.x, e.y, 88, dt); return; } }
+    if (roomAI(p, dt)) return; if (bAt(p.x, p.y) !== b.id && raid(p, dt, b, 0)) return;
+  }
   if (!unseen && lastSeen > 4 && hyp(lost.x - p.x, lost.y - p.y) < 520) { lookAround(p, dt); return; }
   const s = footStep(p); if (s) chaseStep(p, s, unseen ? 88 : winded(p, dt), dt);
 };

@@ -576,6 +576,8 @@ They drive along the streets, brake for corners, and send a second car around to
 
 **They search the scene.** If you're gone when they get there, they get out and look around for about 30 seconds: every room they can get into, the back door and around the corners, with flashlights when it's dark or indoors. The corner of your screen counts it down. If you're hiding close by they keep looking the whole time. Get far enough away and they forget you like always.
 
+**They come in after you.** Walk into a building with a gun and start shooting, and the cops don't wait on the sidewalk. They line up at the door for a second and go in together. When there are enough of them, one watches the back door. Duck out of sight in there and they check it room by room for about 25 seconds before they give up. Slip out another way and you can still lose them.
+
 You can drive through shop and house windows and doors, but it's loud, and it sets off the alarm if there is one.
 
 ## Sound

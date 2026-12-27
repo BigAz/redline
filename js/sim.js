@@ -587,7 +587,7 @@ function wantedTick(dt) { // one manhunt. Heat only drops while nobody can see y
   slipAway();
   if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.1) { lk.x = lost.x = mark.x; lk.y = lost.y = mark.y; } // they saw which way you turned
   if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() < .6 && lost.va !== undefined ? lost.va + (R() - .5) * 2 : R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block
-  sweepHold(dt); if (heat > 0 && lastSeen > (unseen ? 10 : 4.5) / lieK()) { heat = Math.max(0, heat - dt * lieK() * ((buildings[bAt(mark.x, mark.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.both(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
+  sweepHold(dt); raidTick(dt); if (heat > 0 && lastSeen > (unseen ? 10 : 4.5) / lieK()) { heat = Math.max(0, heat - dt * lieK() * ((buildings[bAt(mark.x, mark.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.both(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
   heatTick(dt); if (!deepAt(mark) && (copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 3.1) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && as(mark, () => spawnTraffic(true))) copT = 5;
   if (!deepAt(mark)) as(mark, () => { roadblock(dt); ramTick(dt); });
 }
