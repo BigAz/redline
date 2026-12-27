@@ -38,7 +38,7 @@ function xtRoll(b, on) { // decided by the save file and the day, so everybody o
   const inR = new Set(rm ? rm.objs : []), V = [...inR].reduce((n, o) => { const L = LOOT[o.t] || {}; return n + (L.cash ? (L.cash[0] + L.cash[1]) / 2 : L.val || 0); }, 1), kM = Math.min(9, Math.max(1.7, 620 / V)), sM = Math.min(12, Math.max(2.3, 1050 / V)); for (const o of objects) if (o.b === b.id) o.mx = (x.load ? 1.6 : 1) * (x.cams ? 1.2 : 1) * (x.dye && o.t === 'S' ? 1.4 : 1) * (inR.has(o) ? (x.steel ? sM : x.key ? kM : 1) * (x.dog ? 1.25 : 1) : 1); // the harder it is to get in, the more there is
 }
 const xtStores = () => buildings.filter(b => b && XPLAN.has(b.plan));
-function xtBegin() { XT.fuse.length = XT.crack.length = XT.smoke.length = XT.jams.length = XT.tools.length = XT.mute = 0; XT.white = 0; XT.day = raceSt().d; XT.on = st.hm > 0; for (const b of xtStores()) { b.mn = XT.day * 7 % 1e6; xtRoll(b, XT.on); } } // you just sat down, or somebody joined
+function xtBegin() { VD.length = 0; XT.fuse.length = XT.crack.length = XT.smoke.length = XT.jams.length = XT.tools.length = XT.mute = 0; XT.white = 0; XT.day = raceSt().d; XT.on = st.hm > 0; for (const b of xtStores()) { b.mn = XT.day * 7 % 1e6; xtRoll(b, XT.on); } } // you just sat down, or somebody joined
 function xtAgain(b) { if (!time || !XPLAN.has(b.plan)) return; b.mn = (b.mn || 0) + 1; xtRoll(b, XT.on); } // they cleaned up after you, and maybe learned something
 function xtDaily(ids, on) { XT.on = !!on; const l = new Set(ids); for (const b of xtStores()) if (l.has(b.id)) { b.mn = (b.mn || 0) + 1; xtRoll(b, on); } }
 const xtCity = () => [XT.on ? 1 : 0, xtStores().map(b => [b.id, b.mn || 0, b.code ? 1 : 0, b.fed ? 1 : 0])], xtArrive = a => { if (!a) return; XT.on = !!a[0]; XT.day = raceSt().d; for (const [id, n, code, fed] of a[1]) { const b = buildings[id]; if (!b) continue; b.mn = n; xtRoll(b, XT.on); b.code = code; b.fed = fed; } };
@@ -60,7 +60,7 @@ function xtAct() {
   } return null;
 }
 function xtDo(a) {
-  const b = a.b, d = a.o; if (['ko', 'drag', 'drop', 'rip'].includes(a.w)) { stealthDo(a); return; } if (a.w === 'steak') { if (!useIt('steak')) return; snd.play('whoosh', P.x, P.y); xtSay('fed', b.id); hooks.toast('Good dog.'); }
+  const b = a.b, d = a.o; if (['ko', 'drag', 'drop', 'rip'].includes(a.w)) { stealthDo(a); return; } if (a.w === 'vault' || a.w === 'vfix') { vaultDo(a); return; } if (a.w === 'steak') { if (!useIt('steak')) return; snd.play('whoosh', P.x, P.y); xtSay('fed', b.id); hooks.toast('Good dog.'); }
   else if (a.w === 'jam') { if (!useIt('jammer')) return; snd.play('zap', a.x, a.y); xtSay('jam', b.id); hooks.toast('No cameras, no calls, no alarm. You’ve got 75 seconds.'); hooks.others('jammed the alarm at ' + (b.name || 'a store') + '. 75 seconds.'); }
   else if (a.w === 'charge') { if (XT.fuse.some(f => f.d === d) || !useIt('charges')) return; snd.play('click', d.x, d.y); xtSay('fuse', d.id); hooks.toast('Three seconds. Get back!'); hooks.others('put a charge on the steel door. Get back!'); }
   else if (a.w === 'crack') { if (XT.crack.some(f => f.d === d) || !useIt('cracker')) return; snd.play('click', d.x, d.y); xtSay('crack', d.id); }
@@ -69,7 +69,7 @@ function xtDo(a) {
 }
 function xtSay(w, id, x, y) { NET.ev('mv', w, id, x, y); xtGot(w, id, x, y, 1); }
 function xtGot(w, id, x, y, mine) { // everybody's game hears about it. mine: you're the one who did it
-  const b = buildings[id], d = doors[id]; if (w === 'fed') { b.fed = 1; for (const p of people) if (p.kind === 'dog' && p.b === id) { p.st = 'up'; p.mad = 0; p.fear = 0; } } else if (w === 'jam') { b.jam = time + 75; b.alarm = 0; b.cse = 0; } else if (w === 'cut') { b.cut = 1; b.alarm = 0; } else if (w === 'code') b.code = 1;
+  if (w[0] === 'v') { vaultGot(w, id, x, mine); return; } const b = buildings[id], d = doors[id]; if (w === 'fed') { b.fed = 1; for (const p of people) if (p.kind === 'dog' && p.b === id) { p.st = 'up'; p.mad = 0; p.fear = 0; } } else if (w === 'jam') { b.jam = time + 75; b.alarm = 0; b.cse = 0; } else if (w === 'cut') { b.cut = 1; b.alarm = 0; } else if (w === 'code') b.code = 1;
   else if (w === 'fuse') XT.fuse.push({ d, t: 3.1, k: 0, mine }); else if (w === 'crack') XT.crack.push({ d, t: 0, n: 5, k: 0, mine }); else if (w === 'bore') XT.crack.push({ d, t: 0, n: 10, k: 0, mine, bore: 1 }); else if (w === 'pane') { const q = glassAt.get(id); if (q) for (const k of q.tiles) if (solid[k] === S.GLASS) solid[k] = S.BROKEN; if (q) snd.near('up', (id % MW) * T, (id / MW | 0) * T, .5); } else if (w === 'jams') XT.jams.push({ x: id, y: x, t: time + 75 }); else if (w === 'smoke') XT.smoke.push({ x: id, y: x, t: 0 }); else if (w === 'bang') bangAt(id, x);
   else if (w === 'dye') { b.dyed = x; } else if (w === 'cop') { floatText(id, x, COPSAY[y] || COPSAY[0], '#cfe0ff'); floats[floats.length - 1].slow = 1; }
 }
@@ -171,7 +171,7 @@ function copWarn() { // knocking over street stuff in front of a patrol car
 /* ---------- every frame ---------- */
 const CAMR2 = 132, CAMW2 = .36, camA2 = (b, c, i) => c.a + Math.sin(time * .6 + i * 2.4 + b.id) * .72;
 function xtTick(dt) {
-  if (titleish()) return; XT.white = Math.max(0, XT.white - dt * 1.1); for (const s of XT.smoke) { s.t += dt; if (s.t < 5.6 && R() < dt * 26) { const a = R() * TAU, r = Math.sqrt(R()) * SMOKER * .8 * Math.min(1, .3 + s.t); PARTS(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, 1, { v: 9, c: R() < .5 ? '#b9bbb8' : '#8f9290', r: 11, life: 1.7, grow: 15, k: 2 }); } } XT.smoke = XT.smoke.filter(s => s.t < 7.5);
+  if (titleish()) return; smallVaults(dt); bankTip(); XT.white = Math.max(0, XT.white - dt * 1.1); for (const s of XT.smoke) { s.t += dt; if (s.t < 5.6 && R() < dt * 26) { const a = R() * TAU, r = Math.sqrt(R()) * SMOKER * .8 * Math.min(1, .3 + s.t); PARTS(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, 1, { v: 9, c: R() < .5 ? '#b9bbb8' : '#8f9290', r: 11, life: 1.7, grow: 15, k: 2 }); } } XT.smoke = XT.smoke.filter(s => s.t < 7.5);
   for (const f of XT.fuse) { f.t -= dt; if ((f.k -= dt) < 0) { f.k = f.t > 1.4 ? .5 : .16; snd.near('pip', f.d.x, f.d.y, 1); } if (f.t <= 0 && f.mine) steelBlow(f.d); } XT.fuse = XT.fuse.filter(f => f.t > (f.mine ? 0 : -1) && !f.d.down);
   for (const f of XT.crack) { f.t += dt; if ((f.k -= dt) < 0) { f.k = f.bore ? .55 : .22; snd.near(f.bore ? 'drill' : 'click', f.d.x, f.d.y, f.bore ? 1 : .6); if (f.bore) { PARTS(f.d.x, f.d.y, 2, { v: 90, c: '#ffd98a', r: 1.2, life: .3, k: 1 }); if (f.mine) noise(f.d.x, f.d.y, 125); } } if (f.t >= f.n && f.mine) { if (f.bore) boreOpen(f.d); else keyOpen(f.d); } } XT.crack = XT.crack.filter(f => f.t < f.n + (f.mine ? 0 : 1) && f.d.lock);
   if (XT.tools.length) { for (const f of XT.tools) toolTick(f, dt); XT.tools = XT.tools.filter(f => !f.end); } if (XT.jams.length) XT.jams = XT.jams.filter(j => j.t > time);
@@ -193,10 +193,6 @@ function drawDark(on) {
       if (d.xm === 'steel') { g.fillStyle = '#7f8a90'; g.fillRect(-w / 2, -4.4, w, 8.8); g.fillStyle = '#a9b3b8'; g.fillRect(-w / 2, -4.4, w, 1.5); g.fillStyle = '#5b656b'; g.fillRect(-w / 2, 2.9, w, 1.5); g.fillStyle = '#d9b31e'; for (let i = -w / 2 + 1; i < w / 2 - 3; i += 6) { g.beginPath(); g.moveTo(i, 1.4); g.lineTo(i + 3, -1.4); g.lineTo(i + 5, -1.4); g.lineTo(i + 2, 1.4); g.fill(); } g.fillStyle = '#434b50'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * (w / 2 - 2.2), 0, 1.1, 0, TAU); g.fill(); } }
       else { g.fillStyle = '#4c5f72'; g.fillRect(-w / 2, -3.6, w, 7.2); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-w / 2, -3.6, w, 1.2); g.fillStyle = '#15181c'; g.fillRect(-4.6, -5, 9.2, 10); g.fillStyle = '#c9ccc6'; for (let i = 0; i < 9; i++) g.fillRect(-3.2 + i % 3 * 2.4, -1.6 + (i / 3 | 0) * 2, 1.6, 1.3); g.fillStyle = b.code || C && C.t % .4 < .2 ? '#7fe08a' : '#ff4a38'; g.fillRect(-3.2, -4, 6.4, 1.5); }
       if (F) { g.fillStyle = '#b5432f'; g.fillRect(-5, -3, 10, 6); g.fillStyle = '#17191c'; g.fillRect(-5, -.8, 10, 1.6); g.fillStyle = F.k > .08 ? '#ff3b2a' : '#4a100a'; g.beginPath(); g.arc(0, 0, 1.6, 0, TAU); g.fill(); } g.restore(); }
-  }
-  for (const q of world.blacks) if (on(q.x, q.y, 130)) { // his van, with the back open, and him next to it
-    const a = Math.atan2(P.y - q.y + 26, P.x - q.x - 46); if (q.van) { g.save(); g.translate(q.x - 6, q.y - 40); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(-24, -8, 54, 22); g.fillStyle = '#17181c'; rr(g, -27, -11.5, 50, 23, 4); g.fill(); g.fillStyle = '#23252b'; rr(g, -20, -9.4, 34, 18.8, 3); g.fill(); g.fillStyle = '#0c0d10'; g.fillRect(-25, -8, 4, 16); g.fillStyle = '#e08a2c'; g.fillRect(17, -8.6, 7, 17.2); g.fillStyle = '#26282d'; g.fillRect(18.2, -7.2, 4.8, 14.4); g.fillStyle = '#17181c'; g.save(); g.translate(23, -11.5); g.rotate(-.5); g.fillRect(0, -1.6, 11, 2.4); g.restore(); g.save(); g.translate(23, 11.5); g.rotate(.5); g.fillRect(0, -.8, 11, 2.4); g.restore(); g.fillStyle = '#8a1f18'; g.fillRect(-27, -9.6, 1.6, 4); g.fillRect(-27, 5.6, 1.6, 4); g.restore(); }
-    person(g, { x: q.x + 46, y: q.y - 26, a, walk: 0, shirt: '#2a2330', hood: true, skin: '#c99773', hair: '#17181c', st: 'idle', kind: 'pal' }, {});
   }
   drawTools(on);
 }

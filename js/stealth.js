@@ -6,7 +6,7 @@
 const siteOf = b => Object.values(SITES).some(z => z && z.b === b), oldWay = b => !!b && !!(live(b) || b.op || b.mob || b.den || b.deep);
 
 /* ---------- alarm boxes ---------- */
-const BOXP = { trailer: () => 0, house: t => t < 2 ? .12 : t < 4 ? .32 : .5, villa: () => .72, mansion: () => 1, motel: () => .5, warehouse: () => .82, office: () => .92 };
+const BOXP = { trailer: () => 0, house: t => t < 2 ? .12 : t < 4 ? .32 : .5, villa: () => .72, mansion: () => 1, motel: () => .5, warehouse: () => .82, office: () => .92, union: () => 1, trust: () => 1 };
 function wantsBox(b) { // better neighborhoods have more of them. It's always the same buildings, so you can learn which ones
   if (!b || b.tower || b.street || b.home || b.den || b.mob || b.op || b.deep || b.safe || b.shop) return false; if (b.xt && b.xt.cams || siteOf(b)) return true;
   const f = BOXP[b.plan], p = f ? f(b.tier) : XPLAN.has(b.plan) ? Math.min(.95, .5 + b.tier * .06) : 0; return h2(b.id, 23) < p;
@@ -126,8 +126,8 @@ function stepTo(p, x, y, b, sp, dt) { if (los(p.x, p.y, x, y, blocksWalk)) { mov
 
 /* ---------- people at home ---------- */
 const nightT = () => st.clock >= 22.5 || st.clock < 6, homeDice = (b, k) => mixN((st.seed || 1) + (raceSt().d || 0) * 7919, b.id * 32 + k) / 4294967296, nobodyIn = b => homeDice(b, 17) < (nightT() ? .18 : .38); // some nights they're out
-function homeLife(p, b) { // dark windows at night: they're asleep. Lights on: somebody's up
-  if (!nightT() || litB(b)) return; let best = null, bd = 1e9; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const at = (i, j) => (b.rows[j] || '')[i]; if (at(x, y) !== 'b' || at(x, y - 1) === 'b' || at(x - 1, y) === 'b') continue; const d = hyp((b.x + x + .5) * T - p.x, (b.y + y + .5) * T - p.y); if (d < bd) { bd = d; best = { x: (b.x + x + (at(x + 1, y) === 'b' ? 1 : .5)) * T, y: (b.y + y) * T + 13 }; } }
+function homeLife(p, b, bed) { // dark windows at night: they're asleep. Lights on: somebody's up. bed: this one's asleep anyway
+  if (!nightT() || !bed && litB(b)) return; let best = null, bd = 1e9; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const at = (i, j) => (b.rows[j] || '')[i]; if (at(x, y) !== 'b' || at(x, y - 1) === 'b' || at(x - 1, y) === 'b') continue; const d = hyp((b.x + x + .5) * T - p.x, (b.y + y + .5) * T - p.y); if (people.some(o => o !== p && o.nap && o.b === b.id && hyp(o.x - (b.x + x + 1) * T, o.y - (b.y + y) * T) < 26)) continue; if (d < bd) { bd = d; best = { x: (b.x + x + (at(x + 1, y) === 'b' ? 1 : .5)) * T, y: (b.y + y) * T + 13 }; } }
   if (!best) return; p.nap = 1; p.x = best.x; p.y = best.y; p.a = -Math.PI / 2; p.hood = p.umb = false;
 }
 function outTick(p, dt) { // asleep, or out cold

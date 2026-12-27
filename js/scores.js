@@ -150,4 +150,4 @@ const JOBS = {
 const GO_AGAIN = [['Gerald', 'They put it all back like nothing happened. New locks, same people. You want to go again?']];
 const PRIZES = Object.entries(JOBS).map(([id, q]) => ({ ...q.prize, job: id })), wonPrize = id => { const q = PRIZES.find(z => z.id === id); return !!q && !!didOf(q.job).p; };
 const scoreNow = () => Object.keys(JOBS).filter(id => JOBS[id].hm <= st.hm).pop(), setupsOf = id => JOBS[id].setups; // the one everybody's waiting for
-const HELP = { Driver: 'Drives the getaway. Rides are faster and the truck shows up sooner.', Shooter: 'Covers you and draws fire.', Hacker: 'Cameras start off, and cops take longer.', Safecracker: 'Opens vaults and fixes drills quicker than you can.' };
+const HELP = { Driver: 'Drives the getaway. Rides are faster and the truck shows up sooner. A second one brings a tougher van.', Shooter: 'Covers you and draws fire. Two of them draw more.', Hacker: 'Cameras start off, and cops take longer. A second one buys even more time.', Safecracker: 'Opens vaults and fixes drills quicker than you can. Two are faster than one.' };

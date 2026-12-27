@@ -11,8 +11,8 @@ function poster() {
   x.fillStyle = '#2a1c14'; let s = 24; do x.font = `800 ${s--}px "Saira Condensed","Arial Narrow",sans-serif`; while (x.measureText(n).width > 112); x.fillText(n, 66, 136); x.fillStyle = '#a3261c'; x.font = '800 23px "Saira Condensed","Arial Narrow",sans-serif'; x.fillText(usd(b), 66, 159); return c;
 }
 const postered = () => clamp((Object.values(tale().rep).reduce((n, q) => n + q, 0) - 10) / 130 + st.hm * .03, 0, .85) * 100; // more of them the more you do
-function drawPoster(p) { // a board on two legs, facing the street
-  g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(-9, -9, 24, 27); g.fillStyle = '#3b2c20'; g.fillRect(-12, -14, 24, 29); g.drawImage(poster(), -10.500, -13, 21, 27); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-10.500, -13, 21, 2); g.restore();
+function drawPoster(p, torn) { // a board on two legs, facing the street
+  g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(-9, -9, 24, 27); g.fillStyle = '#3b2c20'; g.fillRect(-12, -14, 24, 29); if (torn) { g.fillStyle = '#5a4636'; g.fillRect(-10.500, -13, 21, 27); g.fillStyle = '#e8dcc0'; g.beginPath(); g.moveTo(-10.500, -13); g.lineTo(-2, -13); g.lineTo(-5, -9); g.lineTo(-10.500, -6); g.fill(); g.beginPath(); g.moveTo(10.500, 14); g.lineTo(4, 14); g.lineTo(6, 10); g.lineTo(10.500, 8); g.fill(); } else g.drawImage(poster(), -10.500, -13, 21, 27); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-10.500, -13, 21, 2); g.restore();
 }
 
 /* ---------- payphones ---------- */
@@ -32,7 +32,7 @@ function redPath() { // the line on the floor down there: from the elevator up t
   const q = o.filter((p, i) => !i || i === o.length - 1 || Math.sign(p.x - o[i - 1].x) !== Math.sign(o[i + 1].x - p.x) || Math.sign(p.y - o[i - 1].y) !== Math.sign(o[i + 1].y - p.y)); redWay = { n: layN, p: q, y }; return q;
 }
 function drawTown(on) {
-  const t = tale(), many = postered(); for (const p of POSTERS) if (p.n < many && on(p.x, p.y, 30)) drawPoster(p);
+  const t = tale(), many = postered(); for (const p of POSTERS) if (p.n < many && on(p.x, p.y, 30)) drawPoster(p, p.torn > time);
   const s = site(), r = world.radio, turn = (q, f) => { g.save(); g.translate(q.x, q.y); g.rotate(q.r); f(); g.restore(); }; // drawn as if every door faced down
   if (redOpen() && on(s.x, s.y, 300)) turn(s, () => { // not there until the last mission
     redPaint([{ x: 0, y: s.len + 4 }, { x: 0, y: -4 }], 5, 7, 1); bolt(-22, -9, 44, 9, '#6d6c69'); bolt(-22, -9, 44, 2, '#8b8a86'); bolt(-17, -14, 34, 7, '#3b4044'); bolt(-.6, -14, 1.200, 7, '#17191b'); bolt(19, -11, 4, 5, '#1b1d20'); bolt(20.200, -9.500, 1.600, 1.600, t.out ? '#4a4d50' : Math.sin(blink * 2) > -.4 ? '#ff3b2a' : '#5a1812'); });

@@ -94,8 +94,8 @@ function workOn() { // see suOn in setups.js
   const w = work().on, J = workJ(); if (!w || w.s || !w.at) return []; if (WK.q && WK.q.wid === w.id) return J.t === 'mark' && heistMark() ? [] : [WK.q]; const col = J.col;
   if (WK.aid !== w.id) { WK.aid = w.id; WK.at = { ...w.at }; } WK.q = { id: 'work', side: 1, wid: w.id, type: { car: 'steal', mark: 'mark', crate: 'fetch' }[J.t], only: 1, car: J.car, col, who: J.who, shirt: J.shirt, n: J.n, g: J.g, name: J.name, label: 'Take the crate' }; return [WK.q];
 }
-function workAct(B) { // pull up at a buyer in the car they asked for
-  const q = workOn()[0]; if (!q || q.type !== 'steal' || work().on.by !== B.id || !P.car || P.pass || P.car.type !== q.car || P.car.col !== q.col) return null; return { k: 'heist', w: 'ride', q, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Give it to ' + B.name };
+function workAct(B) { // the car they asked for is parked outside
+  const q = workOn()[0]; if (!q || q.type !== 'steal' || work().on.by !== B.id) return null; const c = cars4(340).find(c => c.type === q.car && c.col === q.col); return c ? { k: 'heist', w: 'ride', q, c, x: P.x, y: P.y, hold: hunted() ? 0 : .7, label: hunted() ? 'Lose the cops first' : 'Tell ' + B.name + ' it’s parked outside' } : null;
 }
 const toWork = () => { const k = GPSTO().findIndex(m => m && m.su === 'work'); if (k >= 0) { gpsHold = null; gpsPick = k; gpsT = 0; } };
 function workMarks() {
@@ -121,7 +121,7 @@ function gotTip(id) { const b = buildings[id]; if (!b) return; WK.tip = { b: id,
 /* ---------- on screen ---------- */
 function drawWork(on) {
   if (titleish()) return; const w = work().on, J = workJ(), bob = Math.sin(blink * 4), pin = (x, y, s, c) => { g.save(); g.translate(x, y - 30 + bob * 2); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(2, 32 - bob * 2, 7, 3, 0, 0, TAU); g.fill(); g.fillStyle = c; g.strokeStyle = '#17130a'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 9, .25 * Math.PI, .75 * Math.PI, true); g.lineTo(0, 15); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#17130a'; g.font = '800 14px "Saira Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, .5); g.textBaseline = 'alphabetic'; g.restore(); };
-  for (const B of world.buyers) if (on(B.x, B.y, 60) && (canAsk(B) || w && w.by === B.id && w.s)) pin(B.x + padShift(B), B.y - 22, w ? '?' : '!', '#ffd24a');
+  for (const B of world.buyers) if (on(B.x, B.y, 60) && (canAsk(B) || w && w.by === B.id && w.s)) pin(B.x, B.y - 22, w ? '?' : '!', '#ffd24a');
   if (w && !w.s && J.t === 'place') { const o = objects[w.oi]; if (o && !o.got && on(o.x, o.y, 40) && bAt(P.x, P.y) === w.bid) { g.strokeStyle = `rgba(255,210,74,${.55 + bob * .35})`; g.lineWidth = 1.8; g.setLineDash([5, 4]); g.beginPath(); g.arc(o.x, o.y, 15, 0, TAU); g.stroke(); g.setLineDash([]); } }
   if (WK.tip) { const f = frontOf(buildings[WK.tip.b]); if (on(f.x, f.y, 80)) { pin(f.x, f.y + 14, 'x2', '#9fe08a'); } }
 }

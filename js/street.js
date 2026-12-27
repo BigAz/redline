@@ -166,6 +166,9 @@ function streetLights(lit) { // hazards and headlights
   if (E.k === 'deal') for (const q of cars) if (EVOWN(q) && on2(q)) lit('lamp', q.x + Math.cos(q.a) * 40, q.y + Math.sin(q.a) * 40, 80, .8, .2);
 }
 const on2 = q => hyp(q.x - cam.x, q.y - cam.y) < 900;
+function ringBlip(mx, my, S0, q) { // a payphone that's ringing, on the edge of the small map if it's far away
+  const r = TL.ring; if (!r || deepAt(P)) return; let dx = (r.p.x - P.x) / T * q, dy = (r.p.y - P.y) / T * q; const o = Math.max(Math.abs(dx), Math.abs(dy)), lim = S0 / 2 - 12; if (o > lim) { dx *= lim / o; dy *= lim / o; } const X = mx + S0 / 2 + dx, Y = my + S0 / 2 + dy, f = blink * 1.6 % 1; g.strokeStyle = `rgba(255,217,138,${1 - f})`; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, 9 + f * 10, 0, TAU); g.stroke(); g.fillStyle = '#17131a'; g.beginPath(); g.arc(X, Y, 9, 0, TAU); g.fill(); g.save(); g.translate(X, Y); g.rotate(r.s > 1.7 ? Math.sin(blink * 46) * .22 : 0); g.strokeStyle = '#ffd98a'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.arc(0, 2.4, 5, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.fillStyle = '#ffd98a'; g.fillRect(-6.6, .4, 3.6, 3.4); g.fillRect(3, .4, 3.6, 3.4); g.restore();
+}
 function evBlip(mx, my, S0, q) { // a white ! on the small map
   const E = EV.on; if (!E || deepAt(P) || E.k === 'ride' && E.s) return; let dx = (E.x - P.x) / T * q, dy = (E.y - P.y) / T * q; const o = Math.max(Math.abs(dx), Math.abs(dy)), lim = S0 / 2 - 11; if (hyp(E.x - P.x, E.y - P.y) > 1500) return; if (o > lim) { dx *= lim / o; dy *= lim / o; } const X = mx + S0 / 2 + dx, Y = my + S0 / 2 + dy, k = 1 + Math.sin(blink * 5) * .12; g.fillStyle = '#0d0c0e'; g.beginPath(); g.arc(X, Y, 9 * k, 0, TAU); g.fill(); g.fillStyle = '#f3ead4'; g.beginPath(); g.arc(X, Y, 7.4 * k, 0, TAU); g.fill(); g.fillStyle = '#17161a'; g.textAlign = 'center'; g.font = '800 13px "Saira Condensed",sans-serif'; g.fillText('!', X, Y + 4.6);
 }

@@ -5,7 +5,7 @@ const tale = () => st.tale && st.tale.rep ? st.tale : (st.tale = { ...NEWTALE(),
 const TL = { ring: null, call: null, next: 100, last: '', clueT: 0, miss: 0, v: 0, crashT: 0, max: 0, was: 0, dead: 0, nickC: 2, shutC: 1, lie: 20, hiss: 0, hissing: 0, n: 0 };
 const RIDE = { n: '', t: 12, away: 0, crashT: 0, cops: 0 };
 function taleReset() { const n = Object.values(tale().calls).length; Object.assign(TL, { ring: null, call: null, next: st.played + (n ? 45 : Math.max(5, 100 - st.played)), last: '', clueT: 0, miss: 0, v: 0, max: 0, was: 0, dead: 0, lie: 20, hissing: 0, said: 0 }); Object.assign(RIDE, { n: '', t: 12, away: 0, cops: 0 }); underReset(); if (digitN() && !tale().clues.code) tale().clues.code = 'From the big scores'; TL.open = redOpen(); for (const b of buildings) if (b) b.boards = 0; deco.k = ''; MURALS.k = ''; }
-const quietNow = () => msgT <= 0 && !msgs.length && radioOn <= 0 && bannerT <= 0, rep = (k, n) => { const r = tale().rep; r[k] = Math.round((r[k] + n) * 10) / 10; };
+const quietNow = () => msgT <= 0 && !msgs.length && radioOn <= 0 && bannerT <= 0, rep = (k, n) => { const r = tale().rep; r[k] = Math.round((r[k] + n * (ME.mk ? .25 : 1)) * 10) / 10; }; // in a mask it barely counts
 
 /* ---------- payphones ---------- */
 const PHONES = [], POSTERS = []; { // one every few streets, and one near each home. The posters go up between them
@@ -21,14 +21,19 @@ function nextCall() {
   const t = tale(), big = CALLS.find(c => c.id === 'where'); if (redOpen() && !t.calls.where) return big; const s = CALLS.find(c => st.hm >= c.hm && !t.calls[c.id] && (!c.go || redOpen()) && (!c.need || t.calls[c.need])), r = t.calls.first && REACT.find(c => !t.calls[c.id] && c.if()); if (TL.last === 's' && r) return r; if (s) return s; if (r) return r;
   return st.played - (TL.did || 0) > 420 ? { id: '', l: [IDLE[TL.n++ % IDLE.length]] } : null;
 }
+const someoneNear = p => ALL.some(q => hyp(p.x - q.x, p.y - q.y) < 620), callOf = id => CALLS.find(c => c.id === id) || REACT.find(c => c.id === id);
+function ringFor(i, id, l, t, who) { // online: a payphone started ringing for a friend, so it rings for you too
+  const p = PHONES[i]; if (!p || TL.call || TL.ring && !TL.ring.far) { if (TL.ring && p === TL.ring.p) TL.ring.t = Math.max(TL.ring.t, t); return; } const c = (id && callOf(id)) || { id: '', l: l || [IDLE[0]] }; TL.ring = { p, c, t, s: 0, far: 1 }; snd.load(linesOf(c)); const q = NET.pal(who); hooks.toast('A payphone is ringing' + (q && q !== ME ? ' by ' + q.name : '') + '. Anybody can pick it up.');
+}
 function ringTick(dt) {
   const t = tale(), r = TL.ring; if (r) { // it rings for a while. Pick up, or don't
-    const D = hyp(r.p.x - ME.x, r.p.y - ME.y); r.t -= dt; if ((r.s -= dt) <= 0) { r.s = 3.1; snd.play('ring', r.p.x, r.p.y); }
-    if (r.p.down || hunted() || live() || ME.dead || r.t <= 0 || D > 620) { if (r.t <= 0) t.missed++; TL.ring = null; TL.next = st.played + (r.t <= 0 ? 130 : 50); } return;
+    const D = hyp(r.p.x - ME.x, r.p.y - ME.y); r.t -= dt; if ((r.s -= dt) <= 0) { r.s = 3.1; if (D < 520 || !r.far) snd.play('ring', r.p.x, r.p.y); else snd.near('ring', ME.x, ME.y, .3); }
+    if (r.far) { if (r.p.down || r.t < -3) TL.ring = null; return; } // somebody else's phone. Whoever it started ringing for says when it stops
+    if (r.p.down || r.t <= 0 || !someoneNear(r.p) || standing().every(q => q === ME) && (hunted() || live() || ME.dead)) { if (r.t <= 0) t.missed++; TL.ring = null; TL.next = st.played + (r.t <= 0 ? 130 : 50); NET.all('rs'); } return;
   }
   if (TL.call || t.out || st.played < TL.next || (TL.look = (TL.look || 0) - dt) > 0) return; TL.look = .5; if (hunted() || live() || ME.dead || deepAt(ME) || !quietNow() || ME.car && hyp(ME.car.vx, ME.car.vy) > 190) return;
   const p = PHONES.filter(p => { const d = hyp(p.x - ME.x, p.y - ME.y); return !p.down && d > 40 && d < 290 && isOpenAt(p.x, p.y); }).sort((a, b) => hyp(a.x - ME.x, a.y - ME.y) - hyp(b.x - ME.x, b.y - ME.y))[0]; if (!p) return; const c = nextCall(); if (!c) { TL.next = st.played + 60; return; }
-  TL.ring = { p, c, t: 19, s: 0 }; snd.load(linesOf(c)); if (!st.tips.ring) { st.tips.ring = 1; hooks.tip('A payphone is ringing. You can go pick it up, or leave it.'); }
+  TL.ring = { p, c, t: NET.live ? 28 : 19, s: 0 }; NET.all('rn', PHONES.indexOf(p), c.id || '', c.id ? 0 : linesOf(c), TL.ring.t, ME.pid || 0); snd.load(linesOf(c)); if (!st.tips.ring) { st.tips.ring = 1; hooks.tip('A payphone is ringing. You can go pick it up, or leave it.'); }
 }
 function hangUp(why) { const c = TL.call; if (!c) return; TL.call = null; TL.next = st.played + 90; msgs.length = 0; msgT = Math.min(msgT, .01); snd.hush(); hooks.toast(why); hooks.others('hung up.'); }
 function callTick() {
@@ -115,12 +120,12 @@ function taleAct() {
   if (P !== ME) return null; const r = TL.ring; if (r && !P.car && hyp(r.p.x - P.x, r.p.y - P.y) < 30) return { k: 'tale', w: 'phone', x: r.p.x, y: r.p.y, hold: 0, label: 'Pick up the phone' }; return underAct();
 }
 function taleDo(a) {
-  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.load(TL.call.l); snd.play('pick'); hooks.others('picked up a payphone. It’s Tino.'); NET.all('ca', r.c.hm === undefined ? 0 : 1); return; }
+  if (a.w === 'phone') { const r = TL.ring; if (!r) return; TL.ring = null; TL.call = { p: r.p, c: r.c, l: linesOf(r.c), i: 0 }; snd.load(TL.call.l); snd.play('pick'); hooks.others('picked up the payphone. It’s Tino.'); NET.all('ca', r.c.hm === undefined ? 0 : 1); return; }
   if (a.w === 'ride') { RIDE.n = a.n; RIDE.t = 9; RIDE.away = 0; $('rider').innerHTML = faceOf(a.n) + '<b>' + a.n + '</b>'; hooks.toast(a.n + ' gets in when you do.'); snd.play('door'); return; }
   underDo(a);
 }
 /* online: everybody adds to the same wall */
 function mergeTale(a, b) {
-  const o = { ...NEWTALE(), ...a }; for (const k of ['calls', 'clues']) o[k] = { ...b[k], ...a[k] }; for (const k of ['rep', 'had', 'rob', 'shut', 'talk']) { o[k] = { ...a[k] }; for (const q in b[k] || {}) o[k][q] = Math.max(o[k][q] || 0, b[k][q]); } for (const k of ['nickT', 'missed', 'solved', 'endT', 'door', 'out']) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  const o = { ...NEWTALE(), ...a }; for (const k of ['calls', 'clues']) o[k] = { ...b[k], ...a[k] }; for (const k of ['rep', 'had', 'rob', 'shut', 'talk']) { o[k] = { ...a[k] }; for (const q in b[k] || {}) o[k][q] = Math.max(o[k][q] || 0, b[k][q]); } for (const k of ['nickT', 'missed', 'solved', 'endT', 'door', 'out', 'low']) o[k] = Math.max(a[k] || 0, b[k] || 0);
   o.nick = (b.nickT || 0) > (a.nickT || 0) ? b.nick : a.nick || b.nick || ''; o.end = a.end || b.end || ''; return o;
 }

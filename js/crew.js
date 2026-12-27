@@ -1,12 +1,13 @@
 // REDLINE - Gerald, and the crew you put together through him. They wait outside whatever place you live in.
 'use strict';
+const crewCut = () => { const n = st.crew.reduce((n, id) => n + (crewOf(id) || { cut: 0 }).cut, 0); return st.crew.length > 3 ? Math.min(55, Math.round(n * .56)) : n; }; // in a big crew everybody takes less
 const crewOf = id => CREW.find(q => q.id === id), geraldHere = () => st.hm >= 1;
 let palSpots = [], palKey = '';
 function findPalSpots() { // open ground next to where your car parks, clear of doors and of the car itself
   const h = homeNow().park, out = [], s0 = idx(h.x / T | 0, h.y / T | 0), seen = new Set([s0]), q = [s0], free = k => !solid[k] && !bmap[k] && ground[k] !== G.ROAD && ground[k] !== G.WATER && allow[k];
   for (let n = 0; n < q.length && q.length < 1500 && out.length < CREWMAX + 1; n++) {
     const k = q[n], x = (k % MW + .5) * T, y = ((k / MW | 0) + .5) * T, D = hyp(x - h.x, y - h.y);
-    if (D > 50 && Math.abs(x - h.x) > 30 && [1, -1, MW, -MW, MW + 1, MW - 1, 1 - MW, -1 - MW].every(d => free(k + d)) && !doors.some(d => hyp(d.x - x, d.y - y) < 48) && !props.some(p => hyp(p.x - x, p.y - y) < 20) && (out.length ? hyp(out[0].x - x, out[0].y - y) < 80 : 1) && out.every(o => hyp(o.x - x, o.y - y) > 25)) out.push({ x, y });
+    if (D > 50 && Math.abs(x - h.x) > 30 && [1, -1, MW, -MW, MW + 1, MW - 1, 1 - MW, -1 - MW].every(d => free(k + d)) && !doors.some(d => hyp(d.x - x, d.y - y) < 48) && !props.some(p => hyp(p.x - x, p.y - y) < 20) && (out.length ? hyp(out[0].x - x, out[0].y - y) < (out.length > 3 ? 160 : 80) : 1) && out.every(o => hyp(o.x - x, o.y - y) > 25)) out.push({ x, y });
     for (const d of [1, -1, MW, -MW]) if (!seen.has(k + d) && free(k + d)) { seen.add(k + d); q.push(k + d); }
   }
   return out;
@@ -30,6 +31,6 @@ hooks.gerald = () => {
   talkReset(); cardsAll(GERALD_MEET, () => { if (!st.met) hooks.others('met Gerald. He has work for all of you.'); st.met = 1; gpsHold = null; gpsPick = 0; gpsT = 0; save(); hooks.changed(); setMode('play'); hooks.shop('crew'); });
 };
 function crewClick(what, id) { // hire, bring along, or leave at home
-  const c = crewOf(id); if (what === 'ch') { if (st.cash < c.price || st.paid[id]) return; st.cash -= c.price; st.paid[id] = 1; snd.play('win'); hooks.others('hired ' + c.name + '.'); if (st.crew.length < CREWMAX) st.crew.push(id); }
-  else if (what === 'cb') { if (st.crew.length < CREWMAX && !st.crew.includes(id)) { st.crew.push(id); hooks.others('put ' + c.name + ' on the crew.'); } snd.play('click'); } else { if (st.crew.includes(id)) hooks.others('took ' + c.name + ' off the crew.'); st.crew = st.crew.filter(q => q !== id); snd.play('click'); }
+  const c = crewOf(id); if (what === 'ch') { if (st.cash < c.price || st.paid[id]) return; st.cash -= c.price; st.paid[id] = 1; snd.play('win'); hooks.others('hired ' + c.name + '.'); if (st.crew.length < crewCap()) st.crew.push(id); }
+  else if (what === 'cb') { if (st.crew.length < crewCap() && !st.crew.includes(id)) { st.crew.push(id); hooks.others('put ' + c.name + ' on the crew.'); } snd.play('click'); } else { if (st.crew.includes(id)) hooks.others('took ' + c.name + ' off the crew.'); st.crew = st.crew.filter(q => q !== id); snd.play('click'); }
 }

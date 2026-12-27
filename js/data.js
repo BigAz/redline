@@ -261,7 +261,7 @@ const GERALD_MEET = [
   ['Gerald', 'I know people. Drivers, shooters, hackers, safecrackers. You pay them, I bring them. When it’s time for a heist, we all go together.'],
 ];
 // People you can hire. price = what they want up front, cut = their share of a heist in %. The heists themselves come later.
-const CREWMAX = 3; // plus Gerald and you
+const CREWMAX = 6, BIGCREW = 6, crewCap = () => st.hm >= BIGCREW ? CREWMAX : 3; // plus Gerald and you. The later heists need twice as many people
 const CREW = [
   { id: 'dee', name: 'Dee', job: 'Driver', price: 2500, cut: 8, text: 'Drives fine. Never stops talking.', shirt: '#7a3b2c', hair: '#2a1a14', skin: '#8d5a3c' },
   { id: 'otis', name: 'Big Otis', job: 'Shooter', price: 3000, cut: 8, text: 'Loud, slow, hard to knock down.', shirt: '#3d4a38', cap: '#23261f', skin: '#6b4329' },
@@ -271,6 +271,14 @@ const CREW = [
   { id: 'sloane', name: 'Sloane', job: 'Shooter', price: 34000, cut: 15, text: 'Doesn’t miss. Doesn’t smile.', shirt: '#232529', hair: '#0f0f12', skin: '#a87050', home: 4 },
   { id: 'ines', name: 'Ines', job: 'Hacker', price: 48000, cut: 16, text: 'Can turn off a whole street from a phone.', shirt: '#2f6a70', hair: '#1d1714', skin: '#c99773', home: 7 },
   { id: 'fitz', name: 'Fitz', job: 'Safecracker', price: 60000, cut: 18, text: 'Opens vaults for fun. Will do it for money.', shirt: '#54344e', hair: '#8c8478', skin: '#e0b48f', home: 7 },
+  { id: 'pops', name: 'Pops', job: 'Driver', price: 90000, cut: 15, text: 'Drove a city bus for thirty years. Nobody gets in his lane.', shirt: '#3a5a7a', cap: '#24384e', skin: '#8d5a3c', hair: '#d8d3c6', home: 6, f: { hair: 'short', tache: 1, old: 1, smile: 1 } },
+  { id: 'moose', name: 'Moose', job: 'Shooter', price: 110000, cut: 16, text: 'He has to turn sideways to get in the van.', shirt: '#5a3f2f', skin: '#e0b48f', hair: '#6d5236', home: 6, f: { hair: 'bald', beard: 1, wide: 1.18 } },
+  { id: 'dot', name: 'Dot', job: 'Hacker', price: 130000, cut: 16, text: 'Seventy-one years old. Knits while she works.', shirt: '#8a5a9a', skin: '#eac4a4', hair: '#d8d3c6', home: 6, f: { hair: 'bun', glasses: 1, old: 1, smile: 1, pearls: 1 } },
+  { id: 'nico', name: 'Nico', job: 'Safecracker', price: 150000, cut: 17, text: 'Used to fix pianos. Says a safe is just a piano that doesn’t like you.', shirt: '#2f3a44', skin: '#c99773', hair: '#15151a', home: 6, f: { hair: 'side', tie: 1, tache: 1 } },
+  { id: 'zee', name: 'Zee', job: 'Driver', price: 260000, cut: 18, text: 'Wins street races on weekends. Drives like that all week.', shirt: '#c8382c', skin: '#6b4329', hair: '#1d1714', home: 9, f: { hair: 'curly', shades: 1, smile: 1 } },
+  { id: 'vera', name: 'Vera', job: 'Shooter', price: 300000, cut: 19, text: 'She teaches kindergarten. Don’t ask her to repeat herself.', shirt: '#3f4a3a', skin: '#e0b48f', hair: '#a8412a', home: 9, f: { hair: 'long', brow: 1 } },
+  { id: 'kilo', name: 'Kilo', job: 'Hacker', price: 340000, cut: 19, text: 'Once changed every traffic light in the city to green, just to get home early.', shirt: '#23262b', hood: true, skin: '#a87050', hair: '#15151a', home: 9, f: { glasses: 1, smile: 1 } },
+  { id: 'greta', name: 'Greta', job: 'Safecracker', price: 380000, cut: 20, text: 'Built bank vaults for a living. Now she takes them apart.', shirt: '#7a6a3a', skin: '#eac4a4', hair: '#c9a25a', home: 9, f: { hair: 'bun', brow: 1, glasses: 1 } },
 ];
 
 // Gerald's first job

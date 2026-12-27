@@ -7,7 +7,7 @@ function bonuses() { // what Gerald throws in on top
 function payDay() {
   if (!live()) return; const ok = i => !!i.h, take = takeHere() + mateHot(); if (!take) return;
   strip(st.bags, ok); for (const c of nearCars()) { strip(trunkOf(c), ok); NET.trunk(c); } for (const q of nearMates()) NET.to(q, 'su', 'strip');
-  const got = gotList(), all = gotAll(), id = jobId(), J = jobNow(), b = bonuses(), up = b.map(([n, k]) => [n, Math.round(take * k / 100)]), gross = take + up.reduce((n, q) => n + q[1], 0), pct = J.solo ? 0 : st.crew.reduce((n, c) => n + crewOf(c).cut, 0), cut = Math.round(gross * pct / 100), share = take / J.pay, stars = share > .8 && b.length ? 3 : share > .5 ? 2 : 1, first = !didOf(id).p && share > .3;
+  const got = gotList(), all = gotAll(), id = jobId(), J = jobNow(), b = bonuses(), up = b.map(([n, k]) => [n, Math.round(take * k / 100)]), gross = take + up.reduce((n, q) => n + q[1], 0), pct = J.solo ? 0 : crewCut(), cut = Math.round(gross * pct / 100), share = take / J.pay, stars = share > .8 && b.length ? 3 : share > .5 ? 2 : 1, first = !didOf(id).p && share > .3;
   const d = { id, take, up, cut, pct, net: gross - cut, stars, first, low: !first && !didOf(id).p, best: didOf(id).s || 0, loud: +!!jobRun().alarm, t: Math.round(H.t), got: got.length > 1 ? got.map(([n, v, c]) => [n, Math.round(v), c]) : null, lost: Math.max(0, Math.round(all - take)) }; st.stash.cash += d.net; if (first) winPrize(id); endJob(1, stars, first); save(); NET.all('su', 'pay', d); payScene(d);
 }
 function winPrize(id) { // it's in the save, so it shows up wherever it belongs

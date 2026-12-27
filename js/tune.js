@@ -6,9 +6,8 @@ function tune(c) { // put your upgrades on the car in the street
   const q = myCar(); if (!c.mine || !q || c.type !== q.t) return; const s = tunedStats(q), f = c.max0 ? c.hp / c.max0 : 1; Object.assign(c, { acc: s.acc, max: s.max, turn: s.turn, hold: s.hold, max0: s.hp, hp: s.hp * f, col: q.c });
 }
 const retune = () => { for (const c of cars) if (c.mine && !c.boom) tune(c); };
-const canTune = () => P.car && P.car.mine && !P.pass && (world.carlots.some(l => hyp(P.x - l.x, P.y - l.y) < 70) || (world.chop && hyp(P.x - world.chop.x, P.y - world.chop.y) < 60));
 function tuneClick(a, b) {
   st.cars = st.cars.slice(); const q = st.cars[st.car] = { ...myCar(), u: { ...(myCar().u || {}) } };
   if (a === 'tu') { const t = TUNES.find(t => t.id === b), n = lvl(q, b); if (n >= t.cost.length || st.cash < tuneCost(q, t)) return; st.cash -= tuneCost(q, t); q.u[b] = n + 1; snd.play('win'); hooks.others('upgraded the car: ' + t.name.toLowerCase() + '.'); if (b === 'eng') louNews('engine'); } else { if (st.cash < paintCost(q)) return; st.cash -= paintCost(q); q.c = PAINTS[+b]; snd.play('up'); hooks.others('painted the car.'); }
-  if (P.car && P.car.mine && a === 'tu' && b === 'arm') P.car.hp = P.car.max0; retune();
+  for (const c of cars) if (c.mine && !c.boom) { if (a === 'tu' && b === 'arm') c.hp = c.max0; if (c.flat && mineCar(c)) newTires(c); } retune();
 }

@@ -92,7 +92,7 @@ Better gun stores also sell everything the cheaper ones do, and every gun store 
 
 - **Gun mods:** suppressor, red dot, extended mag, grip and piercing rounds. Pick a gun you own at any gun store.
 - **Melee:** Hank's sells bats, knives, machetes and a sledgehammer that breaks doors in one hit. Sonny's has a stun baton and Loud & Clear Uptown has a katana.
-- **Car upgrades:** drive your car onto any car lot and press E for engine, armor, tires, trunk space and paint. They stay with that car.
+- **Car upgrades:** park your car outside any car lot or the chop shop, go in and talk to them for engine, armor, tires, trunk space and paint. They stay with that car.
 
 ## Clothes and masks
 Six clothes stores are around the city, and they show up as pink shirts on your map. There are 23 outfits, 11 hats and 14 masks to buy. You can see all of it on yourself, on foot, on your bike, in the cutscenes and on the wanted posters. Your closet is at home.
@@ -135,7 +135,7 @@ Eight of them, from a $390 moped to a $2.3 million Needle, the fastest thing in 
 ## The story
 There are no story missions, and nothing ever tells you to go do one. The story comes to you while you play, and you can ignore all of it.
 
-- **Payphones ring** when you walk or drive by. It's Tino. He has heard what you've been up to, and he tells you what he can about the place they're keeping him. He doesn't know where it is either.
+- **Payphones ring** when you walk or drive by. Online it rings for everybody, shows up on everybody's map, and anybody can pick it up. It's Tino. He has heard what you've been up to, and he tells you what he can about the place they're keeping him. He doesn't know where it is either.
 - **Clues** turn up in things you're robbing anyway, like safes, laptops and gun lockers. They go up on the wall at home, with string between them. Some are about where Redline is, and some are about who set you up.
 - **Redline isn't anywhere until the last mission.** Until then Tino won't even talk about where he is, because the guard listening would hang up on him. Once you have all twelve numbers, the red card, and the last home, the last job starts: he calls and tells you everything he's heard in there, and there's a door to find. The game never marks it on the map or says which building it's under, and it's in a different place in every save file. The wall at home crosses off the parts of town that don't fit.
 - **You decide who did it**, and what happens to them. Let them go, scare them, make them work for you, kill them, or never deal with it. The city is different after each one.
@@ -279,8 +279,32 @@ Hold G to throw a bag. It clears fences and counters, bounces off walls, and can
 
 When you put bags in a trunk you can see them in there: the trunk lid, the van doors or the pickup bed is open, and every bag is lying inside.
 
+## Walk in and talk
+Everybody who buys or sells works inside a building, with somebody behind the counter. The canopies over the doors show you the way in.
+
+| Who | Where | What for |
+|---|---|---|
+| Dana, Keystone Realty | Six offices around the city | Your next home. The money comes out of your safe |
+| Sketch, the black market | The back room of a boring store. Five of them | Drills, picks, jammers and the rest |
+| Lenny, Tasha, Wade and the other dealers | The car lots | New cars. With your own car parked outside, upgrades and paint too |
+| Grease, the chop shop | Northside Yards | Park a stolen car on the yellow box and he'll buy it. He does upgrades too |
+| Penny, The City Ledger | Five newspaper offices | Makes you less famous |
+| Gun stores, clothes stores, Hank's Hardware | All over | What it says on the sign |
+
+## People inside
+Stores have shoppers who walk in off the street, look around, pay and leave. Offices and warehouses have workers in the daytime, banks have a line, and homes have more than one person living in them. The later it gets, the fewer people are up, so the middle of the night is the quiet time to rob a place. When something goes wrong they run for the door, and they call the cops.
+
+## Small banks
+Every part of town from Southgate on has a small bank or something like it: credit unions, a gold and loan, a vault company. There are 13. The money is in a vault, and the only thing that opens it is a **vault drill from the black market**.
+
+1. Cut the wires on the alarm box outside if you want it quiet.
+2. Put the drill on the vault door. It takes about 40 seconds and jams twice, so stay close. Everybody inside can hear it.
+3. Opening the vault sets off the alarm. Fill your bags and go. A vault pays about a fifth to a third of the next home, more than you can carry in one trip.
+
+They fill it up again after about 40 minutes of play. At night the tellers are gone and there's only a guard.
+
 ## Who buys what
-Every buyer takes everything, but each one pays a different percent of what it's worth. Walk up and press E to see the list, then sell one type or all of it. The numbers are also painted on the ground at each spot.
+Every buyer has a shop now. Park close by, walk in, and talk to them with E to see what they pay, then sell one type or all of it. What's in the trunk of a car parked outside counts too.
 
 | Buyer | Where | Electronics | Jewelry | Art | Contraband |
 |---|---|---|---|---|---|
@@ -321,6 +345,15 @@ At first nobody cares who you are. Big jobs, better homes and a lot of noise cha
 2. **Well known.** They stop and take pictures.
 3. **Famous.** Fans ask for a picture with you. Some people call the cops for the reward: get out of their sight, pay them, or point a gun at them before the call ends.
 4. **A legend.** People dress like you, and cars honk.
+
+**To get less famous:**
+
+- Pay Penny at **The City Ledger** to print a story about somebody else. It's the fastest way, and you drop a level right away.
+- Tear down your **wanted posters** with E.
+- **Lay low.** Stay out of trouble for a couple of minutes and people slowly forget you. Sleeping at home helps.
+- Wear a **mask**. What you do in one barely counts.
+
+The pause menu has the same list under You, with a button that sets the GPS.
 
 Fog and darkness make you harder to recognize. All the words are in `js/fame.js`.
 
@@ -423,7 +456,9 @@ Places you've robbed need 7 minutes to restock, so hit different ones.
 Going down costs half the cash you're carrying, so use it. It's also where the money for your next home has to be. Every home has a safe. Cash and bags in it are yours even if you go down or get busted, and a better home fits more bags. It's the same safe wherever you live.
 
 ## Gerald and the crew
-Buy your first home and Gerald turns up outside it. Talk to him to hire a crew of up to three: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in.
+Buy your first home and Gerald turns up outside it. Talk to him to hire a crew: drivers, shooters, hackers and safecrackers. They wait outside whatever place you live in. There are 16 people to hire.
+
+You can bring three, and **six once you have the Paper Row loft** in chapter 7, because the later heists are bigger. Two people with the same job help each other: two drivers bring a tougher van, two hackers buy more time, two safecrackers work faster and two shooters draw more fire. In a crew of more than three, everybody takes a smaller share.
 
 ## The big scores
 Every home after the garage comes with one big heist. They're all up on Gerald's board, with what they pay and a prize you can't buy anywhere. Each one pays for a good part of the next home.
