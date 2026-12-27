@@ -177,6 +177,7 @@ The words and the scenes are in `js/cuts.js`, the drawing tools are in `js/cutar
 | H | Put your mask on or take it off. Hold it to change into your spare outfit |
 | T | Change where the GPS points |
 | X and Z in a car | Change the radio station |
+| 6 to 0, J | Smoke bomb, flashbang, crooked dispatcher, fake plates, EMP kit, jammer |
 | X on foot | Put your headphones on, then next station. Hold it to take them off |
 | M or Esc | Map and pause. Click the map to set your GPS |
 | Arrows or WASD in a menu | Look around. Enter picks, E leaves |
@@ -248,7 +249,7 @@ Pick something up to look at it.
 
 - Break a window, force a door or drive through the wall and the siren goes off, the box flashes and the cops come. A clerk, a guard or a camera that sees you can set it off too.
 - **Cut the wires first.** Walk up to the box and tap F each time the spark is in the green. Three slips and it goes off. After that, doors and windows are safe to break.
-- Picking a lock doesn't set it off. A signal jammer blocks the box, the cameras and every phone call for 75 seconds.
+- Picking a lock doesn't set it off. A signal jammer blocks the box, the cameras and every phone call around you for 75 seconds.
 - Already ringing? Rip it off the wall. The cops are still on their way, but the noise stops.
 
 **No box means somebody has to see you.** People look where they're facing. If somebody gets a good look at you breaking in, stealing, hurting somebody, shooting or taking a car, a ring fills up over their head and then they pick up the phone. You have about five seconds to stop them: point a gun at them, knock them out or get them out of the way. If nobody gets through, nobody comes. Ten people calling about the same thing counts once.
@@ -259,10 +260,13 @@ Pick something up to look at it.
 
 - Get behind somebody and hold E to knock them out. They're out for about a minute and a half, and then they wake up and call. Somebody with their hands up works from any side.
 - Prying a door with a crowbar is much quieter while you sneak. So is breaking things open, but it takes longer.
-- Noise doesn't call the cops. It makes people come and look. Walking makes a little noise inside, and running makes a lot.
+- **Gunshots get called in.** Anybody who hears a gun picks up the phone, inside or outside, even if they never saw you. A suppressor (at any gun store) keeps it quiet.
+- Other noise doesn't call the cops. It makes people come and look. Walking makes a little noise inside, and running makes a lot.
 - The dark hides you, and so does fog. Under a streetlight you're easy to see.
 - **At night, look at the windows.** Lights on means somebody's up. Dark means they're asleep, or nobody's home. Wake them up and they'll come looking for you.
 - In a store, the clerk lets you off once if you wander into the back.
+
+**Doors.** Every way into a building has a canopy over it, a mat and a light, and a small mark on your map: yellow is open, orange is locked. Nobody else can get through a locked door. If you lock yourself in with no other way to reach you, the cops kick it down.
 
 ## Bags
 Loot goes into bags you carry, two at most. Put them in a car trunk, then sell them. Go down holding a bag and it stays where you fell, so you can go back for it. Get busted and the cops take it.
@@ -335,8 +339,8 @@ Some stores put in extra protection, and it changes every day. Tags next to the 
 
 | Tag | What it does | What gets you past it |
 | --- | --- | --- |
-| Keypad door | Locks the back room | A code cracker, or point a gun at the clerk until they tell you the code |
-| Steel door | Locks the back room, and you can't kick it in | A breaching charge, or a rocket |
+| Keypad door | Locks the back room | A code cracker, a power cut, or point a gun at the clerk until they tell you the code |
+| Steel door | Locks the back room, and you can't kick it in | A breaching charge, a vault drill, or a rocket |
 | Cameras | Set off the alarm if they see you robbing the place. With the wires cut, somebody is still watching the screen and calls it in | A signal jammer on the alarm box outside |
 | Dye packs | Turn the money pink, so it's worth a lot less | Dye cleaner |
 | Guard dog | Barks and bites | A steak. Loud noises scare it off for a bit |
@@ -345,12 +349,28 @@ Some stores put in extra protection, and it changes every day. Tags next to the 
 The harder it is to get in, the more there is inside.
 
 ## The black market
-There's one on the docks and four more vans around the city as it opens up. Almost everything works one time, and you can carry five of each. Prices go up as you move to better homes.
+There's one on the docks and four more vans around the city as it opens up. Almost everything works one time, and you can carry five of each. Prices go up as you move to better homes, but each thing costs a lot less than what it gets you.
 
-- **For stores:** lock picks, code crackers, breaching charges, signal jammers, steak, dye cleaner and glass cutters.
-- **For getting away:** smoke bombs (6), flashbangs (7), a crooked dispatcher who sends the cops home (8), fake plates (9) and an adrenaline shot that keeps you on your feet once.
-- **For heists:** a vault drill, an EMP kit, and masks and radios. Gerald asks what you want to bring.
-- **Yours for good:** night vision.
+| Item | What it's for | Key |
+| --- | --- | --- |
+| Lock picks | One set opens every locked door in a building without a sound. The laundromat safe needs a set too | Hold E |
+| Code cracker | Opens a keypad door, or any safe, by itself and quietly | Hold E |
+| Breaching charge | Blows a steel door, a safe or an ATM open in three seconds. Loud | Hold E |
+| Vault drill | Goes through a steel door or a safe in about ten seconds. No bang, and no alarm. The bank vault needs one too | Hold E |
+| Signal jammer | 75 seconds with no cameras, no alarms, and nobody around you can call the cops | J, or on an alarm box |
+| Steak | Makes a guard dog your friend | E |
+| Dye cleaner | Saves the money when a dye pack goes off | By itself |
+| Glass cutter | Cuts every case in a building quietly, and cuts out a window so you can climb in without the alarm | Hold E |
+| Smoke bomb | Nobody can see you in it | 6 |
+| Flashbang | Puts everybody close to you on the ground, and they drop the phone | 7 |
+| Crooked dispatcher | Sends every cop home, and nobody picks up for the next minute | 8 |
+| Fake plates | The cops stop looking for your car. In a chase, get out of sight first | 9 |
+| EMP kit | Kills the power on the whole block for 90 seconds: alarms, cameras, lights and keypads. Cars close to you stall | 0 |
+| Adrenaline shot | Keeps you on your feet once | By itself |
+| Masks and radios | While you have it, everybody who's calling the cops shows up on your small map | By itself |
+| Night vision | Yours for good. Turns on by itself in dark buildings and blackouts, and you're harder to see | By itself |
+
+You can use most of them from your inventory too. On a heist, Gerald asks if you want to bring a jammer (the cops take 20 seconds longer), an EMP kit (no cameras for a minute) or masks and radios (fewer cops).
 
 If you had black market gear from before, you get five of each thing you owned.
 

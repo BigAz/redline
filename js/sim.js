@@ -58,10 +58,12 @@ function carPush(o, r) { // keep people out of cars
 /* ---------- path fields (everyone hunting you shares one) ---------- */
 const FR = 56, FW = FR * 2 + 1, fq = new Int32Array(FW * FW); let foot = new Int16Array(FW * FW), fx = 0, fy = 0;
 const footOK = s => s === 0 || s === S.OPEN || s === S.DOOR || s === S.BROKEN;
-function footField() {
+function footField(kick) {
+  let open = 0;
   fx = (lk.x / T | 0) - FR; fy = (lk.y / T | 0) - FR; foot.fill(-1); let h = 0, t = 0;
   const c = FR * FW + FR; foot[c] = 0; fq[t++] = c;
-  while (h < t) { const i = fq[h++], x = i % FW, y = i / FW | 0, d = foot[i] + 1; for (let k = 0; k < 4; k++) { const a = x + (k === 0) - (k === 1), b = y + (k === 2) - (k === 3); if (a < 0 || b < 0 || a >= FW || b >= FW) continue; const j = b * FW + a; if (foot[j] >= 0 || !inMap(fx + a, fy + b) || !footOK(solid[idx(fx + a, fy + b)])) continue; foot[j] = d; fq[t++] = j; } }
+  while (h < t) { const i = fq[h++], x = i % FW, y = i / FW | 0, d = foot[i] + 1; for (let k = 0; k < 4; k++) { const a = x + (k === 0) - (k === 1), b = y + (k === 2) - (k === 3); if (a < 0 || b < 0 || a >= FW || b >= FW) continue; const j = b * FW + a; if (foot[j] >= 0 || !inMap(fx + a, fy + b)) continue; const c = idx(fx + a, fy + b); if (!(kick ? footOK(solid[c]) : wayCell(c))) continue; if (bmap[c] === undefined || !bmap[c]) open = 1; foot[j] = d; fq[t++] = j; } }
+  if (kick) kickT = time + .7; else if (!open && bmap[idx(fx + FR, fy + FR)] && !deepAt(lk)) footField(1); // locked in on every side
 }
 function footStep(p) {
   const x = (p.x / T | 0) - fx, y = (p.y / T | 0) - fy; if (x < 1 || y < 1 || x >= FW - 1 || y >= FW - 1) return null;
@@ -163,7 +165,7 @@ function doorsTick(dt) {
     const near = (o, r) => Math.abs(o.x - d.x) < d.w / 2 + r && Math.abs(o.y - d.y) < d.h / 2 + r;
     if (d.shut) continue; if (d.kind === 'J') { d.s = lerp(d.s || 0, d.open ? 1 : 0, Math.min(1, dt * 7)); continue; } if (d.down) { d.s = 1; continue; } // somebody drove through it
     let want = !d.lock && duo().some(q => q.car ? !!buildings[d.b].home && near(q, 46) : near(q, 15));
-    if (!want) for (const p of people) if (!p.dead && near(p, 11) && d.kind !== 'V' && !(d.xm && d.lock) && !(d.lock && p.kind === 'ally')) { want = true; break; }
+    if (!want) for (const p of people) if (!p.dead && near(p, 11) && d.kind !== 'V' && !d.lock) { want = true; break; } if (d.lock && d.kk !== undefined || d.lock && time < kickT) kickDoor(d, dt, near);
     if (want) { if (!d.open) { d.open = true; for (const k of d.tiles) solid[k] = S.OPEN;  if (hyp(d.x - P.x, d.y - P.y) < 260) snd.play('door', d.x, d.y); } d.t = .5; }
     else if (d.open && (d.t -= dt) < 0 && !cars.some(c => Math.abs(c.x - d.x) < d.w / 2 + 24 && Math.abs(c.y - d.y) < d.h / 2 + 24)) { d.open = false; for (const k of d.tiles) solid[k] = S.DOOR; }
     d.s = lerp(d.s || 0, d.open ? 1 : 0, Math.min(1, dt * 12));
@@ -385,6 +387,7 @@ let pkN = 0; function carsTick(dt) {
     NOWCAR = c; mendCar(c);
     if (!mineCar(c)) { NET.glide(c, dt); continue; } if (c.patrol) as(duo().find(q => split() && !q.dead && heatOf(root(q.cs)) > 0 && hyp(q.x - c.x, q.y - c.y) < 700) || closest(c.x, c.y), () => patrolTick(c, dt));
     if (c.knock > 0) c.knock -= dt;
+    if (c.zap > time && !ALL.some(q => q.car === c)) { c.thr = c.st = 0; const f = Math.exp(-1.7 * dt); c.vx *= f; c.vy *= f; c.x += c.vx * dt; c.y += c.vy * dt; wallCar(c); if (R() < dt * 5) part(c.x + Math.cos(c.a) * 14, c.y + Math.sin(c.a) * 14, 2, { v: 70, c: '#9fd4ff', r: 1.3, life: .3, k: 1 }); continue; } // the engine's dead for a few seconds
     if (c.boom) { c.t -= dt; c.vx *= .94; c.vy *= .94; c.x += c.vx * dt; c.y += c.vy * dt; wallCar(c); if (R() < .15) part(c.x, c.y, 1, { v: 12, c: '#1f1d1c', r: 5, life: 1.4, grow: 9, k: 2 }); continue; }
     if (c.fire) { c.fire -= dt; part(c.x + Math.cos(c.a) * 14, c.y + Math.sin(c.a) * 14, 1, { v: 24, c: '#ff8b2e', r: 4, life: .4, grow: 4, k: 3 }); if (c.fire <= 0) { boom(c); continue; } } else if (c.hp < c.max0 * .4 && R() < .2) part(c.x + Math.cos(c.a) * 15, c.y + Math.sin(c.a) * 15, 1, { v: 12, c: '#77797a', r: 3, life: .8, grow: 8, k: 2 });
     if (c === P.car && !P.pass) drive(c, dt); else if (c.ai === 'traffic' && !(c.knock > 0)) trafficAI(c, dt); else if (c.ai === 'script') scriptCar(c, dt); else if (c.ai === 'goon') { goonAI(c, dt); drive(c, dt); } else { if (c.ai === 'cop') { if (split()) { const l = suspects(c); asCase(l.length === 1 ? l[0] : closest(c.x, c.y), c.cs, () => copCarAI(c, dt)); } else copCarAI(c, dt); } else { c.thr = 0; c.st = 0; } if (!c.rail && (c.ai || Math.abs(c.vx) + Math.abs(c.vy) > 2)) drive(c, dt); }
@@ -426,6 +429,7 @@ const chased = p => { // which player this person cares about: whoever they can 
   const w = q => q.dead ? 1e9 : hyp(q.x - p.x, q.y - p.y) + (los(p.x, p.y, q.x, q.y) ? 0 : 300) - (p.tg === q ? 60 : 0); return p.tg = l.reduce((a, b) => w(b) < w(a) ? b : a);
 };
 function peopleTick(dt) {
+  for (const p of people) if (p.muz > 0 && (p.mzT = (p.mzT || 0) + dt) > .11) p.muz = p.mzT = 0; // the flash is gone, even if whoever fired it is too
   for (const p of people) { const q = chased(p); try { if (p.kind === 'cop' && split()) asCase(q, p.cs, () => personTick(p, dt)); else as(q, () => personTick(p, dt)); } catch (e) { oops(p.kind + ' ' + (p.ev || p.role || p.st || ''), e); strikeOut(p); } } // one broken person can't stop the city
   for (const p of people) if (p.sw > 0) p.sw -= dt * 4;
   for (const p of people) for (const q of people) if (p !== q && !p.dead && !q.dead && !p.ghost && !q.ghost) { const dx = q.x - p.x, dy = q.y - p.y, d = dx * dx + dy * dy; if (d < 144 && d > .01) { const e = Math.sqrt(d), m = (12 - e) * .25; p.x -= dx / e * m; p.y -= dy / e * m; } }
@@ -438,9 +442,9 @@ function personTick(p, dt) {
   p.lt = (p.lt || R() * .15) - dt; if (p.lt < 0) { p.lt = .12; p.sees = D < 520 * fogK() && !inSmoke(P) && los(p.x, p.y, P.x, P.y); if (MATE) { const eye = q => P === q ? p.sees : hyp(p.x - q.x, p.y - q.y) < 520 * fogK() && !inSmoke(q) && los(p.x, p.y, q.x, q.y); p.eyes = [0, 0, 0, 0]; for (const q of ALL) p.eyes[q.pid || 0] = eye(q); } }
   if (p.ko > 0 || p.nap) { outTick(p, dt); return; }
   const ox = p.x, oy = p.y, b = buildings[p.b]; if (plain(p) && !holding()) witTick(p, dt);
-  if (p.call > 0 && p.st !== 'up') { p.call -= dt; if (p.call <= 0) { p.call = 0; as(culprit(p), () => callIn(p)); } }
+  if (p.hear) hearTick(p); if (p.call > 0 && p.st !== 'up') { p.call -= dt; if (p.call <= 0) { p.call = 0; as(culprit(p), () => callIn(p)); } }
   if (p.con) conAI(p, dt); else if (p.ev && evAI(p, dt, D)) { /* busy with something in the street */ } else if (p.kind === 'ped') pedAI(p, dt, D); else if (p.kind === 'clerk' || p.kind === 'res') clerkAI(p, dt, D, b); else if (p.kind === 'guard') guardAI(p, dt, D, b); else if (p.kind === 'pal') palAI(p, dt, D); else if (p.kind === 'gang') gangAI(p, dt, D); else if (p.kind === 'ally') allyAI(p, dt); else if (p.kind === 'dog') dogAI(p, dt, D, b); else copAI(p, dt, D);
-  if (BODS && !p.dead) bodyPush(p, 6); if (SOLID.l.length && !p.dead && !p.free) bodyPush(p, 6, SOLID.l); pushOut(p, 6.4, (s) => blocksWalk(s) && s !== S.DOOR); carPush(p, 5); if (hyp(p.x - ox, p.y - oy) > .1) p.moved = time;
+  if (BODS && !p.dead) bodyPush(p, 6); if (SOLID.l.length && !p.dead && !p.free) bodyPush(p, 6, SOLID.l); pushOut(p, 6.4, manStop); carPush(p, 5); if (hyp(p.x - ox, p.y - oy) > .1) p.moved = time;
   if (p.kind === 'ped' && D > 1000 && p.ev !== 'fight') p.gone = 1; if (p.kind === 'cop' && !p.ev && (D > 1250 || (level() === 0 && D > viewOf(P) + 80))) p.gone = 1;
 }
 function pedAI(p, dt, D) {
@@ -533,9 +537,9 @@ function findAct() {
   for (const o of objects) {
     if (o.got || Math.abs(o.x - P.x) > 40 || Math.abs(o.y - P.y) > 40) continue; const b = buildings[o.b];
     if (b.home || b.safe) continue; if (!los(P.x, P.y, o.x, o.y, isOpaque)) continue;
-    const L = lootOf(o); tryIt(o.x, o.y, { k: 'loot', o, b, L, mash: 1, pick: o.t === 'C' && !o.cracked && !b.cq && hasIt('cutter') ? 'cut the glass quietly' + leftOf1('cutter') : 0 });
+    const L = lootOf(o); tryIt(o.x, o.y, { k: 'loot', o, b, L, mash: 1, pick: o.t === 'C' && !o.cracked && !b.cq && hasIt('cutter') ? 'cut the glass quietly' + leftOf1('cutter') : L.crack && !o.open && !live(b) && !toolOn(o) ? safeWith() : o.t === 'atm' && !o.cracked && !toolOn(o) && hasIt('charges') ? 'blow it open' + leftOf1('charges') : 0 });
   }
-  for (const d of doors) if (d.lock && !d.xm && !d.shut && !d.open && d.kind !== 'J' && Math.abs(d.x - P.x) < d.w / 2 + 16 && Math.abs(d.y - P.y) < d.h / 2 + 16) { if (buildings[d.b].op && 'VK'.includes(d.kind)) best = { k: 'no', x: d.x, y: d.y, label: d.kind === 'K' ? 'It needs a card' : 'It won’t open by hand', hold: 0 }; else if (d.kind === 'V') best = { k: 'no', x: d.x, y: d.y, label: Object.values(SITES).some(z => z && z.b && z.b.id === d.b && JOBS[z.id].hm <= st.hm) ? 'The vault. You need a plan for this, talk to Gerald' : 'A vault. That’s a bigger job than you’re ready for', hold: 0 }; else best = { k: 'door', o: d, x: d.x, y: d.y, mash: 1, pick: hasIt('picks') ? 'pick it quietly' + leftOf1('picks') : 0 }; bd = 5; }
+  for (const d of doors) if (d.lock && !d.xm && !d.shut && !d.open && d.kind !== 'J' && Math.abs(d.x - P.x) < d.w / 2 + 16 && Math.abs(d.y - P.y) < d.h / 2 + 16) { if (buildings[d.b].op && 'VK'.includes(d.kind)) best = { k: 'no', x: d.x, y: d.y, label: d.kind === 'K' ? 'It needs a card' : 'It won’t open by hand', hold: 0 }; else if (d.kind === 'V') best = { k: 'no', x: d.x, y: d.y, label: Object.values(SITES).some(z => z && z.b && z.b.id === d.b && JOBS[z.id].hm <= st.hm) ? 'The vault. You need a plan for this, talk to Gerald' : 'A vault. That’s a bigger job than you’re ready for', hold: 0 }; else best = { k: 'door', o: d, x: d.x, y: d.y, mash: 1, pick: pkOn(buildings[d.b]) ? 'pick it quietly' : hasIt('picks') ? 'pick it quietly' + leftOf1('picks') : 0 }; bd = 5; }
   for (const b of near.buildings) if (b.spot && at(b.spot, 34)) {
     if (b.home) { if (b.home - 1 <= st.hm) best = { k: 'shop', b, x: b.spot.x, y: b.spot.y, label: 'Home menu', hold: 0 }; }
     else if (b.hot && !b.safe) best = { k: 'no', x: b.spot.x, y: b.spot.y, label: 'They won’t deal with you right now', hold: 0 };
@@ -543,7 +547,7 @@ function findAct() {
     else if (b.shop === 'wear') best = { k: 'shop', b, x: b.spot.x, y: b.spot.y, label: 'Buy clothes', hold: 0 };
     else best = b.shop === 'pawn' ? sellAct(world.buyers[0]) : { k: 'shop', b, x: b.spot.x, y: b.spot.y, label: b.shop === 'guns' ? 'Buy guns' : 'Buy tools', hold: 0 };
   }
-  return safeAct() || best || trunkAct() || tireAct() || bodyAct();
+  return safeAct() || best || paneAct() || trunkAct() || tireAct() || bodyAct();
 }
 const atChop = () => world.chop && hyp(P.x - world.chop.x, P.y - world.chop.y) < 60 && P.car && !P.car.mine, chopVal = () => Math.round((P.car.val || 60) * (1 - P.car.dent * .6) / 10) * 10;
 let holdT = 0, holdK = null;

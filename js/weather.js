@@ -20,13 +20,13 @@ function wxTick(dt) {
   WX.snow = clamp(WX.snow + (WX.k === 'snow' && !WX.end ? dt / 42 * WX.a : -dt / 80), 0, 1); tracksTick(dt);
 }
 function wxEnd() { if (WX.end) return; WX.end = 1; WX.next = 190 + R() * 150; if (!wxCalm()) wxSay(WXT[WX.k][1]); if (!guest()) wxSend(); }
-const wxSend = () => { if (NET.live && !guest()) NET.all('wx', { k: WX.k, t: Math.round(WX.t), e: WX.end || 0, s: Math.round(WX.snow * 100) / 100, a: Math.round(WX.a * 100) / 100, o: WX.out ? { l: WX.out.l, t: Math.round(WX.out.t), n: WX.out.n } : 0 }); };
+const wxSend = () => { if (NET.live && !guest()) NET.all('wx', { k: WX.k, t: Math.round(WX.t), e: WX.end || 0, s: Math.round(WX.snow * 100) / 100, a: Math.round(WX.a * 100) / 100, o: WX.out ? { l: WX.out.l, t: Math.round(WX.out.t), n: WX.out.n, e: WX.out.e || 0 } : 0 }); };
 function wxGot(m) { // a friend's game, hearing about it from the host
   if (m.k && m.k !== WX.k) { WX.a = m.a; wxStart(m.k, m.t); } if (m.e && !WX.end && WX.k) { WX.end = 1; if (!wxCalm()) wxSay(WXT[WX.k][1]); } if (!m.e) WX.end = 0; if (!m.k && WX.k) WX.end = 1; if (Math.abs(m.s - WX.snow) > .12) WX.snow = m.s; if (Math.abs(m.a - WX.a) > .2) WX.a = m.a; if (!!m.o !== !!WX.out) wxPower(m.o || null, 1); else if (m.o) WX.out.t = m.o.t;
 }
 /* ---------- the power ---------- */
 function wxPower(o, told) {
-  if (!o) { if (WX.out) { wxSay('The power’s back on in ' + WX.out.n + '.'); snd.play('up'); } WX.out = null; } else { WX.out = o; hooks.toast('Lightning took out the power in ' + o.n + '. No lights, no alarms.'); snd.play('zap'); if (!st.tips.power) { st.tips.power = 1; hooks.tip('When the power’s out, alarms don’t work there. The dark blocks on your map are where. People can still call the cops.'); } } gpsT = 0; if (!told) wxSend();
+  if (!o) { if (WX.out) { wxSay('The power’s back on in ' + WX.out.n + '.'); snd.play('up'); } WX.out = null; } else { WX.out = o; hooks.toast(o.e ? 'The power’s out in ' + o.n + ' for 90 seconds. No lights, no alarms.' : 'Lightning took out the power in ' + o.n + '. No lights, no alarms.'); snd.play('zap'); if (!st.tips.power) { st.tips.power = 1; hooks.tip('When the power’s out, alarms don’t work there. The dark blocks on your map are where. People can still call the cops.'); } } gpsT = 0; if (!told) wxSend();
 }
 function wxZap() { // host: a strike right on top of somebody, and a line comes down
   if (WX.out || WX.zaps > 1 || wxA('storm') < .6 || wxCalm()) return false; const q = pick(ALL.filter(q => !q.dead && !deepAt(q))) || null; if (!q) return false; const [i, j] = wxCell(q.x, q.y), l = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i + a, j + b]).filter(([a, b]) => blockOpen(a, b) && !seaAt(a, b)); if (!l.length) return false; const c = pick(l), n = l.filter(q => q !== c && Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) === 1); wxPower({ l: n.length ? [c, pick(n)] : [c], t: 110 + R() * 50, n: districtAt(...c) || 'this part of town' }); WX.zaps++; return true;

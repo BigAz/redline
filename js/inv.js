@@ -14,7 +14,7 @@ function youFull() { // you, with everything you're wearing, holding what's in y
 }
 const pileUp = b => { const n = new Map(); for (const i of b.items) { const q = n.get(i.n) || { n: i.n, w: i.w, v: 0, c: 0, i }; q.c++; q.v += i.v; n.set(i.n, q); } return [...n.values()].sort((a, c) => c.v - a.v); }, pips = (n, m) => `<span class="pipz">${Array.from({ length: m }, (_, i) => `<i style="--f:${clamp(n - i, 0, 1) * 100}%"></i>`).join('')}</span>`;
 function useNo(id) { // why not right now
-  if (id === 'plates') return !P.car || P.pass ? 'You have to be driving.' : !carKnown(P.car) ? 'Nobody’s looking for this car.' : ''; if (id === 'caller') return heat <= 0 ? 'Nobody’s after you right now.' : live() ? 'He won’t touch a job this big.' : !unseen && lastSeen < 1.5 ? 'Not while they can see you.' : ''; return '';
+if (id === 'plates') return !P.car || P.pass ? 'You have to be driving.' : carKnown(P.car) || heat > 0 && unseen ? '' : heat > 0 ? 'Not while they can see you.' : 'Nobody’s looking for this car.'; if (id === 'caller') return heat <= 0 && !onMe() ? 'Nobody’s after you right now.' : live() ? 'He won’t touch a job this big.' : heat > 0 && !unseen && lastSeen < 1.5 ? 'Not while they can see you.' : ''; if (id === 'emp' || id === 'jammer') return live() ? 'Bring it before the job starts. Gerald asks you.' : deepAt(P) ? 'It won’t do anything down here.' : ''; return '';
 }
 const invGear = () => [...TOOLS.filter(t => st.tools[t.id] && t.id !== 'crowbar').map(t => ({ id: 't:' + t.id, art: LOOK.thing(t.id), n: t.name })), ...BLACK.filter(q => q.keep && st.gear[q.id]).map(q => ({ id: 'k:' + q.id, art: LOOK.thing(q.id), n: q.name })), ...(st.tools.crown ? [{ id: 't:crown', art: LOOK.loot('crown'), n: 'The crown' }] : [])];
 PLACE.inv = () => {

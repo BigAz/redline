@@ -43,7 +43,7 @@ function drawWires(F) {
 }
 
 /* ---------- things nobody should see you do ---------- */
-const BADW = { break: 'Somebody saw you breaking in', steal: 'Somebody saw you stealing', shoot: 'Somebody saw you shooting', hurt: 'Somebody saw you hurt somebody', kill: 'Somebody saw you kill somebody', car: 'Somebody saw you steal that car', box: 'Somebody saw you messing with an alarm', drag: 'Somebody saw you dragging a body', in: 'Somebody saw you in there', rob: 'Somebody told the cops about the robbery', ram: 'Somebody saw you drive into that building', boom: 'Somebody saw you blow that up', body: 'Somebody found a body', out: 'Somebody found one of the people you knocked out', woke: 'One of the people you knocked out woke up', cam: 'Somebody was watching the cameras', dog: 'Somebody heard the dog and came to look' };
+const BADW = { break: 'Somebody saw you breaking in', steal: 'Somebody saw you stealing', shoot: 'Somebody saw you shooting', heard: 'Somebody heard gunshots', hurt: 'Somebody saw you hurt somebody', kill: 'Somebody saw you kill somebody', car: 'Somebody saw you steal that car', box: 'Somebody saw you messing with an alarm', drag: 'Somebody saw you dragging a body', in: 'Somebody saw you in there', rob: 'Somebody told the cops about the robbery', ram: 'Somebody saw you drive into that building', boom: 'Somebody saw you blow that up', body: 'Somebody found a body', out: 'Somebody found one of the people you knocked out', woke: 'One of the people you knocked out woke up', cam: 'Somebody was watching the cameras', dog: 'Somebody heard the dog and came to look' };
 const BADSAY = { break: ['Hey! He’s breaking in!', 'What are you doing to that door?'], steal: ['Hey! Thief!', 'That’s not yours!'], car: ['That’s not your car!', 'Hey! He’s stealing that car!'], in: ['Who’s there?!', 'Get out of here!'], drag: ['Is that... a body?', 'Oh no. Oh no.'], box: ['What are you doing to that alarm?'], body: ['Oh no. Is he okay?', 'Somebody call the cops!'], out: ['Hey! Wake up!'] };
 function doBad(k, n, s = 1.2) { // you're doing something that looks bad right now. Anybody who gets a good look at it will remember
   if (P.dead) return; if (!(P.badT > time) || n >= P.badN) { P.badN = n; P.badK = k; } P.badT = Math.max(P.badT || 0, time + s); if (NET.guest) { NET.tell('sn', 'bad', k, n, s); return; }
@@ -57,7 +57,7 @@ function trespassing(q, b) { // in a house, a closed building, a back room, or a
 const lampNear = q => { let r = false; scNear(q.x, q.y, p => { if (p.k === 'lamp' && !p.down && !p.out && hyp(p.x - q.x, p.y - q.y) < 105) r = true; }); return r; };
 function sightOf(q) {
   if (q.siT > time && q.siT < time + .3) return q.si; q.siT = time + .15; const n = nightNow(), b = buildings[bAt(q.x, q.y)], in0 = b && !b.tower; let r = q.car ? 330 : 250; if (in0) r = !litB(b) || noPower(b) ? lerp(240, 130, n) : 240; else if (n > .3 && !q.car && !lampNear(q)) r = lerp(250, 150, n);
-  r *= fogK(); if (!q.car) { if (q.snk) r *= .58; else if (hyp(q.vx || 0, q.vy || 0) > 88) r *= 1.15; if (n > .5 && topIs('black', q)) r *= .8; } return q.si = r;
+  r *= fogK(); if (!q.car) { if (q.snk) r *= .58; else if (hyp(q.vx || 0, q.vy || 0) > 88) r *= 1.15; if (n > .5 && topIs('black', q)) r *= .8; if (q === ME ? goggles() : q.gog) r *= .72; } return q.si = r;
 }
 const SIGHTA = 1; // how wide they see, to each side
 function eyeOn(p, q) { // how good a look somebody is getting at you. 0 is none at all
@@ -92,9 +92,9 @@ function report(n, at, k) { // host. Ten people calling about the same thing is 
   for (const c of people) if (bodyBad(c) && hyp(c.x - at.x, c.y - at.y) < 340) c.found = 1; crime(m, { x: at.x, y: at.y }); if (!old || heat <= 0) hooks.both((BADW[k] || 'Somebody called the cops') + '. The cops are on their way.');
 }
 function callIn(p) { // host, as whoever they're calling about
-  const b = buildings[p.b]; if (oldWay(b)) { if (!noPower(b)) alarm(b); else if (!holding()) report(14, p.at || p, 'rob'); return; } p.told = 1; if (b && xtJam(b)) { hooks.toast('The jammer blocked the call.'); return; }
+  const b = buildings[p.b]; if (oldWay(b)) { if (!noPower(b)) alarm(b); else if (!holding()) report(14, p.at || p, 'rob'); return; } p.told = 1; if (b && xtJam(b) || jamAt(p.x, p.y)) { hooks.toast('The jammer blocked the call.'); return; } if (time < XT.mute) { hooks.toast('They called the cops. Your dispatcher hung up on them.'); return; }
   if (p.carN) { const c = cars.find(c => c.nid === p.carN); if (c && !c.boom && !(c.hot > time)) { c.hot = time + HOT; if (ALL.some(q => q.car === c)) hooks.both('They reported the car stolen.'); } p.carN = 0; }
-  if (b && p.kind !== 'ped' && boxOn(b) && !(b.alarm > 0)) { alarm(b, 'Somebody hit the alarm.'); return; } if (b && b.alarm > 0) return; report(p.cn || 14, p.at || p, p.ck || 'rob');
+  if (p.ck !== 'heard') { if (b && p.kind !== 'ped' && boxOn(b) && !(b.alarm > 0)) { alarm(b, 'Somebody hit the alarm.'); return; } if (b && b.alarm > 0) return; } report(p.cn || 14, p.at || p, p.ck || 'rob');
 }
 function boomSeen(x, y, n) { // an explosion. You don't have to be looking the right way for that
   if (NET.guest) { NET.tell('sn', 'boom', x, y, n); return; } if (holding() || deepAt(P)) return; doBad('boom', n, 2); if (cars.some(c => (c.patrol || c.cop) && !c.boom && hyp(c.x - x, c.y - y) < 620)) { crime(n, { x, y }); return; }
@@ -104,9 +104,18 @@ function camSaw(b) { if (boxOn(b)) alarm(b, 'A camera saw you.'); else if (NET.g
 
 /* ---------- somebody heard something ---------- */
 function hears(p, x, y, r, d) { // they come and look. Hearing it isn't the same as seeing it
-  if (p.dead || p.ko > 0 || p.st === 'up' || p.call > 0 || !plain(p) && p.kind !== 'guard') return; const wall = d < 30 || los(p.x, p.y, x, y) ? 1 : .6; if (d > r * wall) return; if (p.nap) { if (d < r * wall * .55) wakeUp(p, x, y); return; } const same = p.b && bAt(x, y) === p.b;
-  if (r >= 300) { if (p.kind === 'guard') { if (same) p.mad = 1; } else if (same) { if (!p.told) { p.ck = 'shoot'; p.cn = 16; scare(p); } } else if (!p.b && p.st !== 'run' && !(p.runN > time)) { if (d < 260 && wall === 1) { p.look9 = { x, y, t: time + .6 }; p.hush = p.runN = time + .55; } else { p.st = 'run'; p.t = 3 + R() * 3; } } return; } // gunfire. Everybody else just gets out of there
+  if (p.dead || p.ko > 0 || p.st === 'up' || p.call > 0 || !plain(p) && p.kind !== 'guard') return; const wall = d < 30 || los(p.x, p.y, x, y) ? 1 : .6; if (d > r * wall) return; if (p.nap) { if (d < r * wall * (r >= 300 ? .8 : .55)) { wakeUp(p, x, y); if (r >= 300) gunHeard(p, x, y, 2.4); } return; } const same = p.b && bAt(x, y) === p.b;
+  if (r >= 300) { if (p.kind === 'guard') { if (same) p.mad = 1; } else if (same) { if (!p.told) { p.ck = 'shoot'; p.cn = 16; scare(p); } } else if (!p.b && p.st !== 'run' && !(p.runN > time)) { if (d < 260 && wall === 1) { p.look9 = { x, y, t: time + .6 }; p.hush = p.runN = time + .55; } else { p.st = 'run'; p.t = 3 + R() * 3; } } if (p.kind !== 'guard' && !same) gunHeard(p, x, y); return; } // gunfire. They get out of there, and then they call it in
   if (!p.b) { p.look9 = { x, y, t: time + 1.8 + R() }; p.hush = p.look9.t; return; } if (p.kind === 'guard' && p.mad) return; if (!p.inv && d > 40) { evSay(p, pick(['What was that?', 'Hello?', 'Huh?', 'Somebody there?']), '#f3e2a8'); } p.inv = { x, y, t: 17, w: p.inv ? Math.min(p.inv.w, .3) : .6 + R() * .6 };
+}
+/* a gun going off. You don't have to see it to know what that was. They get away from it first, and then the closest ones call */
+const GUNSAY = ['Was that a gun?!', 'I just heard gunshots!', 'Somebody’s shooting out here!'], knownShots = (x, y) => REP.some(r => time - r.t < 30 && time >= r.t && r.n >= 12 && hyp(r.x - x, r.y - y) < 460);
+function gunHeard(p, x, y, late = 0) { // host. Heists, hideouts and the prison have their own rules for this
+  if (p.told || p.hear || live() || holding() || deepAt(P) || denYard(x, y) || oldWay(buildings[p.b]) || oldWay(buildings[bAt(x, y)])) return; p.hear = { x, y, q: P, t: time + .8 + late + R() * .7 };
+}
+function hearTick(p) {
+  const h = p.hear; if (h.t > time) return; p.hear = null; if (p.told || p.call > 0 || p.st === 'up' || !awake(p) || p.down > 0 || holding() || live()) return; const q = ALL.includes(h.q) ? h.q : P;
+  as(q, () => { if (heat > 0 && (!unseen || knownShots(h.x, h.y)) || people.filter(o => o.call > 0 && o.ck === 'heard' && o.at && hyp(o.at.x - h.x, o.at.y - h.y) < 460).length > 2) return; const tip = !st.tips.shots && (q === ME || hyp(p.x - ME.x, p.y - ME.y) < 300); if (tip) { st.tips.shots = 1; hooks.tip('People call the cops when they hear a gun. A suppressor keeps it quiet, and gun stores sell them.'); } phoneIt(p, q, 'heard', 12, h, p.b ? null : GUNSAY); });
 }
 function heardIn(b, x, y, r) { for (const p of people) if (p.b === b.id && !p.dead) { const d = hyp(p.x - x, p.y - y); if (p.kind === 'guard' && r >= 300) p.mad = 1; else if (r >= 300 && p.st !== 'up') hears(p, x, y, r, Math.min(d, r * .5)); else hears(p, x, y, r, d); } }
 function goLook(p, dt, b, sp) { // walk over, look around, go back
