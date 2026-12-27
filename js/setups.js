@@ -92,7 +92,7 @@ function setupAct() {
   } return null;
 }
 function setupDo(a) {
-  const q = a.q; if (!suGet(q.id)) return; if (a.w === 'su2') { a.go(); return; } if (a.w === 'ride') { const c = a.c || P.car, k = 1 - c.dent * .5; if (P.car === c) exitCar(true); unmake(z => z === c); if (q.side) workDone(k); else setupDone(q.id); }
+  const q = a.q; if (a.free) { a.go(); return; } if (!suGet(q.id)) return; if (a.w === 'su2') { a.go(); return; } if (a.w === 'ride') { const c = a.c || P.car, k = 1 - c.dent * .5; if (P.car === c) exitCar(true); unmake(z => z === c); if (q.side) workDone(k); else setupDone(q.id); }
   else if (a.w === 'crate') { if (!q.only && (bmOf(q.gear) || {}).keep) st.gear[q.gear] = 1; snd.play('grab'); part(a.x, a.y, 10, { v: 80, c: '#b08a5a', r: 1.6, life: .5, k: 1 }); setupDone(q.id); }
   else if (a.w === 'line') { snd.play('zap', a.x, a.y); part(a.x, a.y, 16, { v: 120, c: '#ffd98a', r: 1.4, life: .5, k: 1 }); if (!cutBits()) { hooks.toast(CUTT + ' seconds before they fix it. Go.'); hooks.others('broke the first box. ' + CUTT + ' seconds to get the rest.'); } setJob({ c: cutBits() | 1 << a.i }); if (copEyes()) crime(8); }
   else if (a.w === 'lift') liftDone(q);
@@ -101,7 +101,7 @@ function setupDo(a) {
 function setupMarks() {
   const o = [], add = (p, l, q) => { if (p && isOpenAt(p.x, p.y)) o.push({ x: p.x, y: p.y, c: q.side ? '#ffd24a' : '#ff6a58', l, job: q.side ? 0 : 1, su: q.id }); };
   for (const q of suOn()) {
-    if (q.type === 'case') { if (H.b) add({ x: H.front.x, y: H.front.y + 26 }, 'Look around ' + jobNow().short, q); } else if (q.type === 'fetch') { add(suAt(q.id), q.side ? q.name : q.only ? q.mk || 'The fake crown' : 'A crate of ' + (q.gear === 'nvg' ? 'night vision' : q.gear === 'drill' ? 'drills' : q.gear === 'charges' ? 'charges' : 'lock picks'), q); }
+    if (q.type === 'fetch') { add(suAt(q.id), q.side ? q.name : q.only ? q.mk || 'The fake crown' : 'A crate of ' + (q.gear === 'nvg' ? 'night vision' : q.gear === 'drill' ? 'drills' : q.gear === 'charges' ? 'charges' : 'lock picks'), q); }
     else if (SUP[q.type]) { const c = SUP[q.type].ride && suCar(q), own = c && duo().some(z => z.car === c), l = SUP[q.type].marks && SUP[q.type].marks(q, suS(q)); if (l && !(own && !(SUP[q.type].ready && SUP[q.type].ready(q, suS(q))))) for (const [p, n] of l) add(p, n, q); else if (own) add(geraldAt(), 'Bring it to Gerald', q); else if (SUP[q.type].ride) add(c || suAt(q.id), q.mk || CARS[q.car].name, q); }
     else if (q.type === 'steal') { const c = suCar(q), g0 = geraldAt(); if (c && duo().some(z => z.car === c)) add(q.side ? buyerOf(work().on.by) : g0, 'Bring it to ' + (q.side ? buyerOf(work().on.by).name : 'Gerald'), q); else add(c || suAt(q.id), q.side ? q.name : CARS[q.car].name, q); }
     else if (q.type === 'tail') add(suCar(q) || suAt(q.id), 'The money truck', q); else if (q.type === 'mark') add(suMan() || suAt(q.id), q.who, q); else if (q.type === 'cut') suAt(q.id).forEach((b, i) => { if (!(cutBits() & 1 << i)) add(b, q.name, q); });

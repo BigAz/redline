@@ -101,6 +101,7 @@ Six clothes stores are around the city, and they show up as pink shirts on your 
 - **Changing clothes:** pick a spare outfit in your closet and it comes with you. When the cops lose sight of you, hold H to change. They're looking for somebody in the other clothes now, so you can walk right past them. Don't run, don't have your gun out, and don't get too close, or they recognize you.
 - If you wore a mask the whole time, taking it off works too.
 - Some clothes do something. Guards take longer to worry about a suit, a trench coat hides your gun, black clothes help at night, a track suit runs farther, and a safety vest means nobody cares what you break.
+- **Hats come off.** Press I, click your hat and take it off or put it back on. The crown from the museum works like any other hat, and it's in your closet with the rest.
 - Online, everybody buys their own and everybody sees it.
 
 ## Headphones
@@ -265,6 +266,8 @@ Pick something up to look at it.
 - The dark hides you, and so does fog. Under a streetlight you're easy to see.
 - **At night, look at the windows.** Lights on means somebody's up. Dark means they're asleep, or nobody's home. Wake them up and they'll come looking for you.
 - In a store, the clerk lets you off once if you wander into the back.
+
+**The big places have a real entrance too.** The Lucky Nine has a red carpet, the evidence building has steps and blue lamps, the studio has its stage door, and the print works and the airport have loading doors. The museum has a garage on its right side: a real building with a forklift, crates and the stairs down to the storage rooms.
 
 **Doors.** Every way into a building has a canopy over it, a mat and a light, and a small mark on your map: yellow is open, orange is locked. Nobody else can get through a locked door. If you lock yourself in with no other way to reach you, the cops kick it down.
 
@@ -478,25 +481,35 @@ Every home after the garage comes with one big heist. They're all up on Gerald's
 | 12 | Final Boarding, the airport | $2,000,000 | The Runway GT |
 | 13 | First Meridian, the bank | $4,000,000 | A gold Redline R1 |
 
-1. **Get ready.** Each score has 3 or 4 setups on Gerald's list, and every heist has its own. The ones marked Must do have to be done, the extras make the night easier. Do them in any order, press Go to put one on your GPS.
+1. **Get ready.** Each score has 3 to 5 setups on Gerald's list, and every heist has its own. The ones marked Must do have to be done, the extras make the night easier. Do them in any order, press Go to put one on your GPS.
 
    | Heist | What you do first |
    |---|---|
-   | Dirty Money | Wash your clothes there, get lock picks, take their van |
-   | The Sterling Star | Look around, get your car towed and take the tow truck, cut the phone lines, lift the manager's key |
+   | Dirty Money | Wash, dry and fold your clothes there, get lock picks, take their van |
+   | The Sterling Star | Try on some rings, get your car towed and take the tow truck, cut the phone lines, lift the manager's key |
    | The Money Truck | Follow the truck, fill up a garbage truck, get charges, bug two patrol cars |
    | The Night Train | Catch the fast orange pickup, find the conductor's dog, change the signals |
    | The Crown | Take pictures on the tour, win the night vision in a fist fight, have a little accident, get a fake crown made |
-   | Fresh Ink | Take the paper van at a stop, carry a drum of ink, dig through the trash, call as their boss |
-   | The House Always Wins | Dress up, drive the pit boss to work, practice on three safes |
-   | Take One | Audition, win the prop guns, drive through burning hoops, start a rumor |
-   | Going Down | Find Mr. Vale, fish up a key, deliver a leaking pump |
-   | Lost and Found | Pick up the uniforms, get arrested, order a SWAT van, block two streets |
-   | Final Boarding | Work a shift, read the crates from far away, be the valet, find their radio |
+   | Fresh Ink | Order business cards, take the paper van at a stop, carry a drum of ink, dig through the trash, call as their boss |
+   | The House Always Wins | Dress up, play a few games, drive the pit boss to work, practice on three safes |
+   | Take One | Audition, be an extra, win the prop guns, drive through burning hoops, start a rumor |
+   | Going Down | Find Mr. Vale, be a waiter on the yacht, fish up a key, deliver a leaking pump |
+   | Lost and Found | Pick up the uniforms, report a stolen bike, get arrested, order a SWAT van, block two streets |
+   | Final Boarding | Work a shift, spend your first day at work, read the crates from far away, be the valet, find their radio |
    | First Meridian | Open an account, borrow a drill in the dark, get a van painted, blow the transformers |
 
 2. **Do it tonight.** Talk to Gerald and the night starts. You're in the van, it's 11 pm, and Gerald's in your ear.
 3. **Get paid.** Lose whoever is chasing you and hand the money to Gerald. It goes straight in your safe, minus the crew's cut. You get bonuses for doing it quietly, fast, unhurt, or with every setup done, and up to 3 stars.
+
+### Looking the place over
+Every heist in a building starts with going there in the daytime and acting like everybody else. You wash your clothes at the laundromat, try on rings at the jewelry store, take the tour at the museum and the bank, play the slots at the casino, order business cards at the print works, read your lines at the studio, put out shrimp on the yacht, report a bike you don't have to the police, and sort suitcases at the airport.
+
+- **Do something normal.** Blue dots show where. Stand there, press E, and your hands are busy for a few seconds.
+- **Look around while you do it.** Point at a camera or a guard and hold still until the ring fills up. The icons at the top show what you still have to find, and a ? shows up over anything you can see from where you are.
+- **Don't just stand there staring.** If somebody who works there sees you doing nothing, or staring at a camera, a bar fills up. When it's full they get suspicious and you have to act normal for a while. The third time, they throw you out. A gun or a mask makes it go very fast.
+- **At the jewelry store** some of it is in the back. Ask to use the bathroom and you've got 32 seconds back there.
+- **On the night** the guards you spotted are red dots on your small map, and on the bigger floors you can see the cameras too. In places where they think you belong, a camera only minds a gun.
+- **With friends,** everything any of you finds counts for everybody.
 
 ### What the night is like
 - **They're long.** Every score has several parts and several floors, like the basement of the museum, the vault under the casino, or the inside of the train. The first ones take a few minutes and the later ones take a lot longer.
@@ -504,6 +517,7 @@ Every home after the garage comes with one big heist. They're all up on Gerald's
 - **There's a lot to do at once,** like three computers, four alarm boxes or two engines, so split up if you're with friends.
 - **The chute.** On the floors with money there's a chute with a green arrow. Send your bags down and Gerald has them, so you can fill up again.
 - **Acting normal.** In some places they think you belong there. Keep your gun away and don't run.
+- **The museum badge.** If you got the guard's badge, the museum guards think you work there. They leave you alone, and the cameras don't mind you, until somebody sees a gun or the alarm goes off.
 - **No saves.** If everybody goes down, the job's off and you start it over from the beginning. That goes for the prison too.
 - **The bags belong to the job.** When a heist fails, gets called off or gets paid, every bag from it is gone: in your hands, in the trunks and on the ground. If a friend still has bags, wait for them before you hand the money in.
 - **Getting away.** The cops chase you when you come out. Hide from the helicopter under a roof, like a gas station. There's a clean car parked across town: switch when nobody's looking and they lose you. You can pull up next to it and hold E, or get out and get in. The bags move over with you, and its trunk fits 12.
@@ -540,6 +554,8 @@ Cops try to arrest you first: they yell, tase and grab you. Tap F to break free.
 
 They drive along the streets, brake for corners, and send a second car around to cut you off. On foot they take different sides and watch the exits of a building. If you get out of sight they split up and search the way you were heading, so turn off after they lose sight of you.
 
+**They search the scene.** If you're gone when they get there, they get out and look around for about 30 seconds: every room they can get into, the back door and around the corners, with flashlights when it's dark or indoors. The corner of your screen counts it down. If you're hiding close by they keep looking the whole time. Get far enough away and they forget you like always.
+
 You can drive through shop and house windows and doors, but it's loud, and it sets off the alarm if there is one.
 
 ## Sound
@@ -571,6 +587,6 @@ The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rai
 **Voices:** everybody who talks is recorded with [ElevenLabs](https://elevenlabs.io).
 
 ## Tweaking it
-Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The store protections and one-time items are in `js/dark.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` and `js/prep.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, Chromebook mode in `js/lite.js`, alarm boxes, witnesses and sneaking in `js/stealth.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, faces, homes) are in `js/looks.js`. The inventory is in `js/inv.js`, and how guns and melee weapons look in your hands from above is in `js/models.js`. What you can steal in each area, and the pictures of it, are in `js/goods.js`. Headphones are in `js/phones.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
+Homes, cars, guns, stores, the black market, Gerald's lines, the crew, buyers, mods, prices and the radio lines are all in `js/data.js`. The store protections and one-time items are in `js/dark.js`. The heists are in `js/scores.js` (what each one is and pays), `js/setups.js` and `js/prep.js` (getting ready), `js/nights2.js` (each night, step by step), `js/prison.js` (the last one), `js/floors.js` (the extra floors), `js/ops.js` and `js/night.js` (how a night works: checkpoints, police, getaways), `js/payday.js` (the front page) and `js/heist.js` (what they share), lock picking is in `js/locks.js`, side jobs and deliveries are in `js/work.js`, street events are in `js/street.js`, touch controls in `js/touch.js`, Chromebook mode in `js/lite.js`, alarm boxes, witnesses and sneaking in `js/stealth.js`, looking a place over before a heist in `js/scout.js`, races in `js/race.js`, Detective Vance in `js/hunter.js`, the radio stations in `js/radio.js` and lightning in `js/sky.js`, how much richer each area's loot gets is `WORTH` in `js/data.js`, chapter names are `CHAPTERS` in `js/data.js`, gangs and guards are in `js/foes.js`, and the hideouts and bosses are in `js/dens.js`. Floor plans are in `js/plans.js`, and how each area looks (sun, colors, building height) is at the top of `js/mood.js`. The city itself is the grid of letters at the top of `js/map.js`, one letter for each block, and the railroad and the planes are in `js/land.js`. The streets are in `js/roads.js`: `WIND` is how curvy each area is, `ROUND` is which junctions are roundabouts, and `THRU` is which blocks have a road through them. How the cops drive and search is in `js/cops.js`. The menus are in `js/menus.js` and `menus.css`, and all the drawings in them (guns, tools, faces, homes) are in `js/looks.js`. The inventory is in `js/inv.js`, and how guns and melee weapons look in your hands from above is in `js/models.js`. What you can steal in each area, and the pictures of it, are in `js/goods.js`. Headphones are in `js/phones.js`. The recorded voice lines are in `voice/`. If you reword a line, the browser's own voice reads it until it is recorded again.
 
 The shape of the land is in `js/map.js`: every `~` in `CITY` is sea, and `SWAY` and `LIFT` bend the whole city. The small islands and lakes are `ISLETS` and `LAKES` in `js/roads.js`.

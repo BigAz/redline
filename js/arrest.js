@@ -51,7 +51,7 @@ function busted() { P.bust = 1; P.dead = 1; P.down = 0; P.diedT = time; outOfIt(
 /* ---------- they forget you ---------- */
 function forget() { // nobody remembers your face, your car, or the place you just robbed
   const all = !split() || others().every(q => inOn(q) || heatOf(root(q.cs)) <= 0), mine = o => all || !o.who || o.who === P; if (!split()) NET.ev('fg'); else for (const q of MATES) if (q === P || inOn(q)) NET.evTo(q, 'fg');
-  heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; lastLevel = 0; force = 0; rammer = null; calmT = time + 45; P.cuff = P.strug = P.broke = P.stun = P.held = P.freeT = 0;
+  heat = heatGoal = respond = onWay = 0; unseen = false; lastSeen = 99; lastLevel = 0; force = 0; rammer = null; lost.sw = null; calmT = time + 45; P.cuff = P.strug = P.broke = P.stun = P.held = P.freeT = 0;
   for (const c of cars) if (all || c === P.car) { c.hot = 0; c.spot0 = 0; }
   if (all) REP.length = 0; for (const p of people) if (bodyBad(p) && mine({ who: p.byWho })) p.found = 1; for (const p of people) if (mine(p)) { p.call = p.carN = p.warned = 0; p.at = null; p.told = 0; p.warn = p.zap = p.sus = 0; p.inv = null; if (p.kind === 'guard') { p.mad = p.sus = 0; p.back = 1; } else if (p.kind !== 'cop' && (p.st === 'run' || p.st === 'run2' || p.st === 'up')) p.st = 'idle'; }
   for (const b of buildings) if (b && (b.hot || b.alarm > 0) && mine(b)) { b.hit = 1; b.hot = b.alarm = b.trespass = 0; }

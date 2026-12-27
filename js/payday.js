@@ -11,7 +11,7 @@ function payDay() {
   const d = { id, take, up, cut, pct, net: gross - cut, stars, first, low: !first && !didOf(id).p, best: didOf(id).s || 0, loud: +!!jobRun().alarm, t: Math.round(H.t), got: got.length > 1 ? got.map(([n, v, c]) => [n, Math.round(v), c]) : null, lost: Math.max(0, Math.round(all - take)) }; st.stash.cash += d.net; if (first) winPrize(id); endJob(1, stars, first); save(); NET.all('su', 'pay', d); payScene(d);
 }
 function winPrize(id) { // it's in the save, so it shows up wherever it belongs
-  if (id === 'laundry') st.cars.push({ t: 'washvan', c: '#dfe7ea' }); else if (id === 'convoy') st.cars.push({ t: 'armor', c: '#6c747a' }); else if (id === 'bank') st.cars.push({ t: 'gold1', c: '#d9a93a' }); else if (id === 'jewel') { const q = gunOf('gold'); st.mags.gold = q.mag; st.ammo.gold = (st.ammo.gold || 0) + q.ammo; gainGun('gold'); } else if (id === 'museum') st.tools.crown = 1; else if (PRIZECAR[id]) st.cars.push({ t: PRIZECAR[id][0], c: PRIZECAR[id][1] }); else st.tools['pz-' + id] = 1;
+  if (id === 'laundry') st.cars.push({ t: 'washvan', c: '#dfe7ea' }); else if (id === 'convoy') st.cars.push({ t: 'armor', c: '#6c747a' }); else if (id === 'bank') st.cars.push({ t: 'gold1', c: '#d9a93a' }); else if (id === 'jewel') { const q = gunOf('gold'); st.mags.gold = q.mag; st.ammo.gold = (st.ammo.gold || 0) + q.ammo; gainGun('gold'); } else if (id === 'museum') { st.tools.crown = 1; dressUp(); } else if (PRIZECAR[id]) st.cars.push({ t: PRIZECAR[id][0], c: PRIZECAR[id][1] }); else st.tools['pz-' + id] = 1;
 }
 const PRIZECAR = { train: ['iron', '#23272b'], casino: ['limo', '#8a1420'], movie: ['stunt', '#e07a1f'], airport: ['jet', '#dfe5ea'] }, hasPrize = id => !!st.tools['pz-' + id];
 function prizeArt(id) {

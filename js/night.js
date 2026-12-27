@@ -207,7 +207,7 @@ function rivals() { // five of them, through the front door
 }
 /* messages from the other device */
 function suNet(a, b) {
-  if (a === 'ok') { const q = jobNow().setups.find(z => z.id === b); if (q) suBanner(q); } else if (a === 'spook') spook(); else if (a === 'lift') { const p = suMan(); if (p) { p.role = ''; p.name = ''; } } else if (a === 'hush') H.hush = time + 70; else if (a === 'fuse') H.fuse = 3; else if (a === 'ram') { const c = cTruck(); if (c && c.stop > 0) { c.stop -= b; H.stop = c.stop; NET.ev('st0', Math.max(0, Math.round(c.stop))); } } else if (a === 'pay') payScene(b); else if (a === 'strip') strip(st.bags, i => !!i.h); else if (a === 'lose') loseThem(NET.from || MATE);
+  if (a === 'ok') { const q = jobNow().setups.find(z => z.id === b); if (q) suBanner(q); } else if (a === 'spook') spook(); else if (a === 'lift') { const p = suMan(); if (p) { p.role = ''; p.name = ''; } } else if (a === 'hush') H.hush = time + 70; else if (a === 'fuse') H.fuse = 3; else if (a === 'ram') { const c = cTruck(); if (c && c.stop > 0) { c.stop -= b; H.stop = c.stop; NET.ev('st0', Math.max(0, Math.round(c.stop))); } } else if (a === 'pay') payScene(b); else if (a === 'strip') strip(st.bags, i => !!i.h); else if (a === 'lose') loseThem(NET.from || MATE); else if (a === 'wc') { const q = NET.from; if (q) q.wc = time + 32; } else if (a === 'cout') { if (caseHere() && !(KS.kick > 0)) KS.kick = .4; }
 }
 /* ---------- drawing the night ---------- */
 function drawStar(on) { // on its stand, until somebody takes it

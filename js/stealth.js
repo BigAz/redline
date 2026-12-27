@@ -6,7 +6,7 @@
 const siteOf = b => Object.values(SITES).some(z => z && z.b === b), oldWay = b => !!b && !!(live(b) || b.op || b.mob || b.den || b.deep);
 
 /* ---------- alarm boxes ---------- */
-const BOXP = { trailer: () => 0, house: t => t < 2 ? .12 : t < 4 ? .32 : .5, villa: () => .72, mansion: () => 1, motel: () => .5, warehouse: () => .82, office: () => .92, union: () => 1, trust: () => 1 };
+const BOXP = { trailer: () => 0, house: t => t < 2 ? .12 : t < 4 ? .32 : .5, villa: () => .72, mansion: () => 1, motel: () => .5, warehouse: () => .82, office: () => .92, union: () => 1, trust: () => 1, dock: () => 1 };
 function wantsBox(b) { // better neighborhoods have more of them. It's always the same buildings, so you can learn which ones
   if (!b || b.tower || b.street || b.home || b.den || b.mob || b.op || b.deep || b.safe || b.shop) return false; if (b.xt && b.xt.cams || siteOf(b)) return true;
   const f = BOXP[b.plan], p = f ? f(b.tier) : XPLAN.has(b.plan) ? Math.min(.95, .5 + b.tier * .06) : 0; return h2(b.id, 23) < p;
@@ -51,7 +51,7 @@ function doBad(k, n, s = 1.2) { // you're doing something that looks bad right n
 }
 const inMain = (b, q) => { if (b.brN !== layN) backRoom(b); if (!b.mainR) return true; if (b.msN !== layN) { b.msN = layN; b.mainS = new Set(b.mainR.cells.map(([x, y]) => idx(b.x + x, b.y + y))); } const k = idx(q.x / T | 0, q.y / T | 0); return b.mainS.has(k) || doorAt.has(k); };
 function trespassing(q, b) { // in a house, a closed building, a back room, or anywhere that already knows it's being robbed
-  if (!b || b.tower || b.home || b.safe || q.car || q.dead || bAt(q.x, q.y) !== b.id) return false; return !!b.hot || !b.open || !oldWay(b) && !inMain(b, q);
+  if (!b || b.tower || b.home || b.safe || q.car || q.dead || q.wc > time || bAt(q.x, q.y) !== b.id) return false; return !!b.hot || !b.open || !oldWay(b) && !inMain(b, q);
 }
 /* how far away people can make you out: not far in the dark, in the fog, or when you're down low */
 const lampNear = q => { let r = false; scNear(q.x, q.y, p => { if (p.k === 'lamp' && !p.down && !p.out && hyp(p.x - q.x, p.y - q.y) < 105) r = true; }); return r; };

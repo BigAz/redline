@@ -106,7 +106,7 @@ function spots(o, D, far) {
   D /= fogK(); if (lastSeen < 4 && !unseen) return D < far; const hot = isHot(P.car), r = P.car ? hot ? 330 : unseen ? 110 : 270 : 190;
   return D < r && Math.abs(angd(o.a, Math.atan2(P.y - o.y, P.x - o.x))) < (hot ? 1.5 : 1.1);
 }
-function see() { if (holding() || inSmoke(P)) return; P.seenT = time; if (unseen && heat > 0) { unseen = false; onWay = 0; if (isHot(P.car)) hooks.both('They spotted the stolen car.'); else { const who = P; hooks.each(q => 'They spotted ' + (q === who ? 'you.' : nameOf(who) + '.')); } snd.play('up'); hooks.changed(); } rope(1); if (P !== mark && lastSeen < 1 && !mark.dead && MATE) return; mark = P; lost.x = lk.x = P.x; lost.y = lk.y = P.y; lastSeen = 0; const m = P.car || P; if (hyp(m.vx || 0, m.vy || 0) > 20) lost.va = Math.atan2(m.vy, m.vx); }
+function see() { if (holding() || inSmoke(P)) return; P.seenT = time; if (unseen && heat > 0) { unseen = false; onWay = 0; if (isHot(P.car)) hooks.both('They spotted the stolen car.'); else { const who = P; hooks.each(q => 'They spotted ' + (q === who ? 'you.' : nameOf(who) + '.')); } snd.play('up'); hooks.changed(); } rope(1); if (P !== mark && lastSeen < 1 && !mark.dead && MATE) return; mark = P; lost.sw = null; lost.x = lk.x = P.x; lost.y = lk.y = P.y; lastSeen = 0; const m = P.car || P; if (hyp(m.vx || 0, m.vy || 0) > 20) lost.va = Math.atan2(m.vy, m.vx); }
 function guardSee() { lk.x = P.x; lk.y = P.y; if (heat <= 0) lastSeen = 0; } // guards aren't police
 function crime(n, at) { // police get sent to where it happened. They only come after you if they see you
   P.fresh = 0;
@@ -115,7 +115,7 @@ function crime(n, at) { // police get sent to where it happened. They only come 
   const seen = copEyes(), x = at ? at.x : P.x, y = at ? at.y : P.y; HUNT.saw(n, x, y);
   if (heat <= 0) { heat = Math.min(n, 12); heatGoal = n; respond = RESPOND; onWay = 0; unseen = !seen; hooks.changed(); snd.play('up'); }
   else { heatGoal = clamp(Math.max(heatGoal, heat) + n, 0, 100); if (!seen && unseen && hyp(x - lost.x, y - lost.y) > 300) respond = RESPOND; }
-  if (seen) see(); else if (unseen || lastSeen > 4) { lost.x = lk.x = x; lost.y = lk.y = y; if (unseen) lastSeen = 5; cT = fT = 0; cTurn = false; }
+  if (seen) see(); else if (unseen || lastSeen > 4) { if (lost.sw && hyp(x - lost.x, y - lost.y) > 260) lost.sw = null; lost.x = lk.x = x; lost.y = lk.y = y; if (unseen) lastSeen = 5; cT = fT = 0; cTurn = false; }
   rope();
 }
 let lastLevel = 0;
@@ -123,7 +123,7 @@ function heatTick(dt) {
   if (heat <= 0) { heatGoal = respond = onWay = 0; lastLevel = 0; unseen = false; return; }
   if (respond > 0) { const a = Math.ceil(respond); respond -= dt; if (Math.ceil(respond) < a) snd.play('click'); if (respond <= 0) { respond = 0; if (unseen) onWay = 9; } }
   if (unseen) { // they're at the scene, looking around
-    if (respond > 0 || onWay > 0) { lastSeen = 5; onWay = Math.max(0, onWay - dt); if (cars.some(c => c.cop && !c.patrol && ours(c) && (c.out || hyp(c.x - lost.x, c.y - lost.y) < 170))) { respond = onWay = 0; } }
+    if (respond > 0 || onWay > 0) { lastSeen = 5; onWay = Math.max(0, onWay - dt); if (cars.some(c => c.cop && !c.patrol && ours(c) && (c.out || hyp(c.x - lost.x, c.y - lost.y) < 170))) { respond = onWay = 0; sweepStart(); } }
   } else {
     if (lastSeen < 1.5 && chasing()) heatGoal = Math.max(heatGoal, Math.min(75, Math.max(heatGoal, heat) + dt * .35)); // the longer they chase you, the more they send
     if (lastSeen < 6 && heat < heatGoal) heat = Math.min(heatGoal, heat + dt * .8); if (lastSeen >= 6) heatGoal = heat;
@@ -407,7 +407,7 @@ const mkPed = (x, y) => mkP('ped', x, y, { d: R() * 4 | 0, shirt: shirtAt(x, y),
 const mkCop = (x, y, c) => { const swat = level() >= 5 && copN % 3 === 0; return mkP('cop', x, y, { hp: swat ? 110 : 60, shirt: swat ? '#1d2126' : '#26364c', cap: '#161c26', car0: c, swat, gun: swat ? 'rifle' : 'pistol', cool: .7 }); };
 function activate(b) {
   b.live = true; dogOut(b); if (b.plan === 'hall') hallFolk(b); if (b.den) { denFill(b); return; }
-  for (const s of b.spawns) { if (s.dead && b.shop && !b.home) s.dead = false; if (s.dead) continue; const o = { b: b.id, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2 }; if (b.op && s.k === 'h') mkP('ped', s.x, s.y, { ...o, st: 'stand', hood: false, umb: false, told: 0, shirt: pick(b.op === 'casino' || b.op === 'yacht' ? ['#1d1f24', '#7a1f3a', '#e8e4da', '#2f3f6a', '#c9a24a'] : ['#4a5a6a', '#6a5a4a', '#8f8a80']) }); else if (s.k === 'N') { if (!b.closed && !(b.vault && busyK('bank') === 0)) mkP('clerk', s.x, s.y, isKeeper(b, s) ? { ...o, ...keeperLook(b) } : o); } else if (s.k === 'h') { if (!nobodyIn(b)) homeLife(mkP('res', s.x, s.y, o), b); } else if (s.k === 'q') mkP('ped', s.x, s.y, Object.assign(o, { st: 'dance', shirt: pick(['#7a3b5c', '#2f6a70', '#8a6a2c', '#4a3f7a', '#8f8a80']) })); else mkP('guard', s.x, s.y, Object.assign(o, guardKit(b, s))); } folkIn(b);
+  for (const s of b.spawns) { if (s.dead && b.shop && !b.home) s.dead = false; if (s.dead) continue; const o = { b: b.id, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2 }; if (b.op && s.k === 'h') mkP('ped', s.x, s.y, { ...o, st: 'stand', hood: false, umb: false, told: 0, shirt: pick(b.op === 'casino' || b.op === 'yacht' ? ['#1d1f24', '#7a1f3a', '#e8e4da', '#2f3f6a', '#c9a24a'] : ['#4a5a6a', '#6a5a4a', '#8f8a80']) }); else if (s.k === 'N') { if (!b.closed && !(b.vault && busyK('bank') === 0)) mkP('clerk', s.x, s.y, isKeeper(b, s) ? { ...o, ...keeperLook(b) } : o); } else if (s.k === 'h') { if (!nobodyIn(b)) homeLife(mkP('res', s.x, s.y, o), b); } else if (s.k === 'q') mkP('ped', s.x, s.y, Object.assign(o, { st: 'dance', shirt: pick(['#7a3b5c', '#2f6a70', '#8a6a2c', '#4a3f7a', '#8f8a80']) })); else mkP('guard', s.x, s.y, Object.assign(o, guardKit(b, s))); } folkIn(b); if (b.op) floorFolk(b);
 }
 function resetB(b) { NET.ev('rb', b.id); b.cut = b.alert = 0; b.mobT = b.mobN = 0; b.hot = b.alarm = b.trespass = b.quiet = b.hit = 0; for (const s of b.spawns) s.dead = false; for (const o of objects) if (o.b === b.id) resetO(o); for (const d of doors) if (d.b === b.id) { d.lock = d.lock0; d.sm = 0; if (d.kind === 'J') { d.open = false; for (const k of d.tiles) solid[k] = S.BARS; } if (d.down) { d.down = 0; d.open = false; d.s = 0; for (const k of d.tiles) solid[k] = S.DOOR; } } for (const [k, g] of glassAt) if (g.b === b.id) solid[k] = S.GLASS; xtAgain(b); vaultEmpty(b); }
 function resetO(o) { if (o.got || o.gr) o.rn = (o.rn || 0) + 1; o.got = false; o.dy = o.dm = 0; o.cracked = o.sm = o.gr = o.open = o.touched = o.val = 0; if (o.tile) { solid[o.tile] = S.PROP; if (o.b !== STREET) delete o.tile; } }
@@ -415,7 +415,7 @@ const rectD = b => { let d = 1e9; for (const q of duo()) d = Math.min(d, hyp(Mat
 let bdT = 0; function buildingsTick(dt) {
   if ((bdT += dt) < .06) return; dt = bdT; bdT = 0; // a few times a second is plenty
   for (const b of buildings) {
-    if (!b || b.tower || b.op && !(live() && b.op === jobId())) continue; const D = Math.min(nearD((b.x + b.w / 2) * T, (b.y + b.h / 2) * T), 300 + rectD(b)); // a train is so long that its middle can be far away while you're standing in it
+    if (!b || b.tower || b.op && !(live() && b.op === jobId()) && !dayFloor(b)) continue; const D = Math.min(nearD((b.x + b.w / 2) * T, (b.y + b.h / 2) * T), 300 + rectD(b)); // a train is so long that its middle can be far away while you're standing in it
     if (!b.live && D < 760) activate(b); else if (b.live && D > 1050) { b.live = false; people = people.filter(p => p.b !== b.id); }
     if ((b.hot || b.hit) && !(b.den && gangOut(b.den - 1))) { b.quiet = D > 700 ? (b.quiet || 0) + dt : 0; if (b.quiet > 420) resetB(b); }
     if (b.alarm > 0) { b.alarm -= dt; }
@@ -485,10 +485,10 @@ function fireAt(p, D, dt) {
 function guardAI(p, dt, D, b) {
   p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } const inside = bAt(P.x, P.y) === p.b && !P.car && !P.dead;
   if (!p.mad) {
-    if (b.deep && (!b.op || b.soft && !jobRun().alarm)) { redEyes(p, dt, D, inside); return; }
-    const front = Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.05, old = oldWay(b), bad = (old ? !calm(b) : trespassing(P, b)) || P.gun !== 'fists' || P.mk, body = !old && bodyNear(p);
+    if (b.deep && (!b.op || (b.soft || !live()) && !jobRun().alarm)) { redEyes(p, dt, D, inside); return; }
+    const front = Math.abs(angd(p.a, Math.atan2(P.y - p.y, P.x - p.x))) < 1.05, old = oldWay(b), bdg = badge(), bad = bdg ? badBadge(P) : (old ? !calm(b) : trespassing(P, b)) || P.gun !== 'fists' || P.mk, body = !old && bodyNear(p);
     if (p.sees && front && inside && bad && D < 260) p.sus = (p.sus || 0) + dt * (D < 70 ? 3 : 1.25) * sneaky(b, D) * hideK(P, D) * (b.alert > time ? 1.6 : 1) * (topIs('suit') ? .6 : 1); else if (body) p.sus = (p.sus || 0) + dt * 1.4; else p.sus = Math.max(0, (p.sus || 0) - dt * .4);
-    if (p.sus >= 1 && body && !(p.sees && front && inside && bad)) { p.sus = 0; foundBody(p, body); }
+    if (bdg && !bad) badgeSay(p, D); if (p.sus >= 1 && body && !(p.sees && front && inside && bad)) { p.sus = 0; foundBody(p, body); }
     if (p.sus >= 1) { p.mad = 1; p.told = 1; p.ck = 'in'; p.cn = 16; p.at = { x: P.x, y: P.y }; p.cool = .5; b.hot = 1; p.call = old ? 3 : 4; b.who = p.who = P; snd.play('static'); }
     if (!old && goLook(p, dt, b, 62)) return; roam(p, dt, b.alert > time ? 56 : 40); return;
   }
@@ -529,8 +529,8 @@ function playerTick(dt) {
 /* ---------- things you can do with E, or smash with F ---------- */
 function reviveAct() { if (!MATE || P !== ME || P.car) return null; const q = MATES.find(q => q.dead && q.down > 0 && hyp(q.x - P.x, q.y - P.y) < 34); return q ? { k: 'revive', o: q, x: q.x, y: q.y, hold: 2.5, label: 'Get ' + q.name + ' up' } : null; }
 function findAct() {
-  if (P.dead || mini) return null; const rv = reviveAct(); if (rv) return rv; const ka = stealthAct(); if (ka) return ka; const xa = boxAct() || xtAct(); if (xa) return xa; const at = (p, r) => hyp(P.x - p.x, P.y - p.y) < r;
-  const va = HUNT.act(); if (va) return va; const ra0 = raceAct(); if (ra0) return ra0; const sa = streetAct(); if (sa) return sa; const fa = fameAct(); if (fa) return fa; const ta = taleAct(); if (ta) return ta; const ha = heistAct(); if (ha) return ha; const fu = funAct(); if (fu) return fu; 
+  if (P.dead || mini) return null; const rv = reviveAct(); if (rv) return rv; if (KS.on) return null; { const fl = caseHere(); if (fl) return floorAct(fl); } const ka = stealthAct(); if (ka) return ka; const xa = boxAct() || xtAct(); if (xa) return xa; const at = (p, r) => hyp(P.x - p.x, P.y - p.y) < r;
+  const va = HUNT.act(); if (va) return va; const ha = heistAct(); if (ha) return ha; const ra0 = raceAct(); if (ra0) return ra0; const sa = streetAct(); if (sa) return sa; const fa = fameAct(); if (fa) return fa; const ta = taleAct(); if (ta) return ta; const fu = funAct(); if (fu) return fu; 
   if (P.car) return at(world.chop, 60) && !P.pass ? { k: 'no', x: P.x, y: P.y, label: 'Park it here, then go in and talk to Grease', hold: 0 } : null;
   const gd = geraldAct() || riderAct(); if (gd) return gd; let best = null, bd = 30; const tryIt = (x, y, o, r) => { const d = hyp(x - P.x, y - P.y); if (d < (r || bd) && (d < bd || r)) { best = Object.assign({ x, y }, o); bd = d; } };
   for (const o of objects) {
@@ -589,7 +589,7 @@ function stepRest(dt) {
   for (const q of duo()) if (q.car) { const k = q.car, w = hyp(k.vx, k.vy); k.spWas = (k.spWas === undefined ? w : k.spWas) + (w - (k.spWas || 0)) * Math.min(1, dt * 5); } // lets the cops behind you see you brake
   if (!P.dead) { safe('you', () => { playerTick(dt); gateTick(dt); }); if (mode === 'play') safe('things to use', () => actTick(dt)); if (mode !== 'play' && !NET.live) return; } safe('sneaking', () => stealthTick(dt)); if (MATE) safe('friends', () => NET.mateStep(dt)); safe('buildings', () => buildingsTick(dt)); safe('crew', palsTick); safe('the red door', () => redHost(dt)); safe('doors', () => doorsTick(dt)); safe('people', () => peopleTick(dt)); if (!P.dead) safe('cuffs', () => cuffTick(dt));
   safe('cars', () => carsTick(dt), () => strikeOut(NOWCAR)); if (P.car) { P.x = P.car.x; P.y = P.car.y; } safe('bullets', () => bulletsTick(dt), () => bullets.shift()); safe('bags', () => bagsTick(dt)); safe('gangs', gangsTick); townTick(dt); safe('store tricks', () => xtTick(dt)); safe('vaults', () => vaultFill(dt)); safe('shoppers', () => folkTick(dt)); checkUp();
-  safe('police', () => eachCase(() => wantedTick(dt)));
+  safe('police', () => { sweepTick(dt); eachCase(() => wantedTick(dt)); });
   safe('traffic', () => { for (const q of duo()) if (!deepAt(q)) as(q, () => { const by = c => !MATE || hyp(c.x - q.x, c.y - q.y) < 1300; if (heat === 0 && !holding() && R() < dt * .5 && cars.filter(c => c.patrol && by(c)).length < 2) spawnTraffic('patrol'); if (cars.reduce((n, c) => n + (c.ai === 'traffic' && !c.patrol && by(c)), 0) < (RACE.on ? 4 : ALL.length > 2 ? 9 : 13) && R() < dt * 4) spawnTraffic(); }); });
   safe('scenery', () => sceneryTick(dt)); safe('GPS', () => gpsTick(dt));
   safe('sparks', () => fxTick(dt), () => { parts = []; });
@@ -599,7 +599,7 @@ function wantedTick(dt) { // one manhunt. Heat only drops while nobody can see y
   slipAway();
   if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.1) { lk.x = lost.x = mark.x; lk.y = lost.y = mark.y; } // they saw which way you turned
   if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() < .6 && lost.va !== undefined ? lost.va + (R() - .5) * 2 : R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block
-  if (heat > 0 && lastSeen > (unseen ? 10 : 4.5) / lieK()) { heat = Math.max(0, heat - dt * lieK() * ((buildings[bAt(mark.x, mark.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.both(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
+  sweepHold(dt); if (heat > 0 && lastSeen > (unseen ? 10 : 4.5) / lieK()) { heat = Math.max(0, heat - dt * lieK() * ((buildings[bAt(mark.x, mark.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.both(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
   heatTick(dt); if (!deepAt(mark) && (copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 3.1) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && as(mark, () => spawnTraffic(true))) copT = 5;
   if (!deepAt(mark)) as(mark, () => { roadblock(dt); ramTick(dt); });
 }

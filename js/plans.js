@@ -1109,6 +1109,20 @@ const PLANS = {
      '#..p................p..#',
      '###WWWWWW##DD##WWWWWW###'],
   ],
+  /* the museum's garage, on the side of the building. 1 = just inside the big door   2 = the stairs down to the storage rooms   % = the forklift */
+  dock: [
+    ['##########',
+     '#mm..mm.s#',
+     '#mm.....s#',
+     '#........#',
+     '#........H',
+     '#.%%...1.H',
+     '#.%%.....H',
+     '#........H',
+     '#........#',
+     '#2.....dd#',
+     '#......mm#',
+     '##########']],
   /* the flower shop next door. The top wall is the one it shares with the jewelry store, and the drill goes in at the 3.
      r = the three flower boxes with the drill in them   a = the alarm box for both stores   1 = just inside   e = where guards walk in */
   florist: [

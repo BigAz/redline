@@ -99,7 +99,7 @@ function surround(p, D) { // everybody comes from a different side
   const l = people.filter(q => q.kind === 'cop' && !q.dead && ours(q) && hyp(q.x - P.x, q.y - P.y) < 260); if (l.length < 2 || D < 46 || P.car) return P; const base = Math.atan2(l[0].y - P.y, l[0].x - P.x), k = l.indexOf(p), a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.min(1.5, TAU / l.length), r = clamp(D * .5 - 14, 0, 74), x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r; return los(p.x, p.y, x, y, blocksWalk) ? { x, y } : P;
 }
 copAI = function (p, dt, D) {
-  p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (level() === 0) { if (backToCar(p, dt)) return; move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
+  p.muz -= dt; if (p.down > 0) { p.down -= dt; return; } if (level() > 0 && unseen && lost.sw && lost.sw.t > 0 && !p.swp && hyp(p.x - lost.x, p.y - lost.y) < 520) p.swp = lost.sw; if (level() === 0 && sweepAI(p, dt, D)) return; if (level() === 0) { if (backToCar(p, dt)) return; move(p, p.x + Math.cos(p.a) * 9, p.y + Math.sin(p.a) * 9, 30, dt); return; }
   if (p.side === undefined) { p.side = copN++ % 2 ? 1 : -1; p.hold = copN % 2 === 0; }
   if (P.car && !P.dead && D > 120 && hyp(P.car.vx, P.car.vy) > 70 && rideBack(p, dt)) { if (p.sees && spots(p, D, 420)) see(); return; }
   if (p.sees && !P.dead && spots(p, D, P.car ? 420 : 300)) {
@@ -112,6 +112,7 @@ copAI = function (p, dt, D) {
       else go(to + p.side * Math.PI / 2, 26); return;
     }
   }
+  if (unseen && sweepAI(p, dt, D)) return;
   const b = buildings[bAt(lk.x, lk.y)]; // you're inside: half of them take a door each, the rest come in
   if (b && !b.tower && p.hold && bAt(p.x, p.y) !== b.id && lastSeen < 16) { const l = exitsOf(b), taken = i => people.some(q => q !== p && q.post === i && q.postB === b.id && !q.dead && !q.gone); if (p.postB !== b.id || !l[p.post]) { const o = l.map((e, i) => [hyp(e.x - p.x, e.y - p.y), i]).filter(e => !taken(e[1])).sort((a, c) => c[0] - a[0]); p.postB = b.id; p.post = o.length ? o[0][1] : -1; } const e = l[p.post]; if (e) { if (hyp(e.x - p.x, e.y - p.y) < 13) p.a += clamp(angd(p.a, Math.atan2(e.dy - p.y, e.dx - p.x)), -4 * dt, 4 * dt); else goTo(p, e.x, e.y, 88, dt); return; } }
   if (!unseen && lastSeen > 4 && hyp(lost.x - p.x, lost.y - p.y) < 520) { lookAround(p, dt); return; }

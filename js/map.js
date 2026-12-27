@@ -35,7 +35,7 @@ const rpick = a => a[(rnd() * a.length) | 0];
 
 const FLOORS = { // [run-down areas, nice areas]
   house: [G.WOOD, G.OAK], villa: [G.OAK, G.OAK], trailer: [G.WOOD, G.WOOD], shop: [G.TILE, G.WHITE], store: [G.WHITE, G.WHITE], mart: [G.TILE, G.WHITE], ammo: [G.CONC, G.SLATE], hardware: [G.CONC, G.CONC], pawnshop: [G.WOOD, G.WOOD], warehouse: [G.CONC, G.CONC], office: [G.BLUE, G.SLATE], mansion: [G.RED, G.RED],
-  redline: [G.STEEL, G.STEEL], studio: [G.BLUE, G.BLUE], garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], florist: [G.OAK, G.OAK], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], laundry: [G.TILE || G.CONC, G.CONC], hideout: [G.CONC, G.CONC], hall: [G.WOOD, G.BLUE],
+  redline: [G.STEEL, G.STEEL], studio: [G.BLUE, G.BLUE], garage: [G.CONC, G.CONC], hometrailer: [G.WOOD, G.WOOD], apartment: [G.WOOD, G.WOOD], rowhouse: [G.OAK, G.OAK], hillhouse: [G.OAK, G.OAK], condo: [G.WHITE, G.WHITE], jewelry: [G.MARBLE, G.MARBLE], bank: [G.MARBLE, G.MARBLE], museum: [G.MARBLE, G.MARBLE], florist: [G.OAK, G.OAK], dock: [G.CONC, G.CONC], liquor: [G.WOOD, G.OAK], motel: [G.BLUE, G.OAK], club: [G.CONC, G.SLATE], laundry: [G.TILE || G.CONC, G.CONC], hideout: [G.CONC, G.CONC], hall: [G.WOOD, G.BLUE],
   fence: [G.WOOD, G.OAK], blackm: [G.CONC, G.CONC], realty: [G.BLUE, G.OAK], union: [G.TILE, G.MARBLE], trust: [G.MARBLE, G.MARBLE], exchange: [G.RED, G.RED], lots: [G.CONC, G.CONC], lott: [G.CONC, G.CONC], lotl: [G.MARBLE, G.MARBLE], chop: [G.CONC, G.CONC] };
 for (const k in FLOORS_X) FLOORS['lv_' + k] = [G[FLOORS_X[k]], G[FLOORS_X[k]]];
 
@@ -420,6 +420,11 @@ function florist() { // it shares its back wall with Sterling & Sons, and the do
   for (let i = parkSpots.length; i--;) { const p = parkSpots[i]; if (p.x > (x - 2.5) * T && p.x < (x + b.w + 1) * T && p.y > (y - 3) * T && p.y < (s.y + 1) * T) parkSpots.splice(i, 1); }
   fillG(x, y - 4, b.w, 4, G.WALK); for (const i of [2, 4.5, 11.5, 14]) props.push({ k: 'planter', x: (x + i) * T, y: (y - .7) * T, r: 0, down: 0, a: 0 }); return b;
 }
+function dock() { // the museum's garage. It stands against the side of the museum, with a driveway to the street. It gets the very last building number
+  const m = buildings.find(b => b && b.plan === 'museum'), x = m.x + m.w, y = m.y + 3, w = PLANS.dock[0][0].length, h = PLANS.dock[0].length, inn = q => q.x > (x - .5) * T && q.x < (x + w + 7) * T && q.y > (y - 1.5) * T && q.y < (y + h + 1) * T; for (const l of [parkSpots, props]) for (let i = l.length; i--;) if (inn(l[i])) l.splice(i, 1);
+  for (let i = trees.length; i--;) if (inn(trees[i])) { solid[trees[i].i] = 0; treeAt.delete(trees[i].i); trees.splice(i, 1); }
+  BT = m.area; const b = stamp('dock', x, y, { name: 'Loading Dock', roof: '#7d7768' }); return Object.assign(b, { side: 'museum', key: 'dock', still: 1 });
+}
 (function build() {
   ground.fill(G.WATER);
   planRoads(); markBlocks();
@@ -494,6 +499,7 @@ function florist() { // it shares its back wall with Sterling & Sons, and the do
   { let x = 14, y = CITYH + 16; for (const [k, [op, w, h, , , o]] of Object.entries(LEVELS)) { if (x + w > MW - 14) { x = 14; y += 44; } if (y > CITYH + 60 && x < 260 && x + w > 40) x = 260; const b = world.lv[k] = k === 'jew1' ? florist() : stamp('lv_' + k, x, y, {}); if (k !== 'jew1') Object.assign(b, { deep: 1, op: op, key: k }, o || {}); x += w + 14; } }
   world.halls = hallAt0.map(q => { BT = niceAt(q.i, q.j); return stamp('hall', q.x, q.y, { name: q.name, roof: q.roof, open: true, flip: q.flip, tier: 1 }); });
   for (const s of late) { BT = niceAt(s.q.i, s.q.j); const b = stamp(s.plan, s.q.x, s.q.y, { flip: s.q.flip, open: true, ...s.o }); for (const l of [world.buyers, world.blacks]) for (const w of l) if (w.b === s) w.b = b; }
+  world.lv.dock = dock();
 })();
 const allSpots = parkSpots.slice(), solid0 = solid.slice(), streetN = objects.length;
 /* ---------- which floor plan goes where: decided by the save file, so two people online see the same rooms ---------- */
@@ -514,7 +520,7 @@ function layOut(seed, homesToo) {
 function changeHome() { // new rooms in a place you own. All homes are redone in order, so doors keep the same numbers on both devices
   const l = world.homes.map(h => h.b), is = q => !!buildings[q.b].home; for (let i = doors.length; i--;) if (is(doors[i])) doors.splice(i, 1); for (const m of [doorAt, glassAt]) for (const [k, q] of m) if (is(q)) m.delete(k); l.forEach((b, k) => fillPlan(b, homeLay(k))); settle(l);
 }
-const frontDoor = b => { let r = null; for (const d of doors) if (d.b === b.id && 'DL'.includes(d.kind)) for (const [x, y] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const u = d.x + x * (d.w / 2 + 8), v = d.y + y * (d.h / 2 + 8), k = idx(u / T | 0, v / T | 0); if (!bmap[k] && !blocksWalk(solid[k]) && (!r || d.kind === 'D' && r.k !== 'D')) r = { x: d.x + x * (d.w / 2 + 20), y: d.y + y * (d.h / 2 + 20), k: d.kind }; } return r || { x: (b.x + b.w / 2) * T, y: (b.y + b.h + 1) * T }; };
+const frontDoor = b => { let r = null; for (const d of doors) if (d.b === b.id && 'DLH'.includes(d.kind)) for (const [x, y] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const u = d.x + x * (d.w / 2 + 8), v = d.y + y * (d.h / 2 + 8), k = idx(u / T | 0, v / T | 0); if (!bmap[k] && !blocksWalk(solid[k]) && (!r || d.kind === 'D' && r.k !== 'D')) r = { x: d.x + x * (d.w / 2 + 20), y: d.y + y * (d.h / 2 + 20), k: d.kind }; } return r || { x: (b.x + b.w / 2) * T, y: (b.y + b.h + 1) * T }; };
 function tradeSpots() { // where the map sends you: right outside the front door
   for (const l of [world.buyers, world.blacks, world.realty, world.press, world.banks]) for (const q of l) if (q.b) { const f = frontDoor(q.b); q.x = f.x; q.y = f.y; }
   for (const q of world.carlots) q.b = buildings.find(b => b && b.shop === 'cars' && b.store === q.id);
