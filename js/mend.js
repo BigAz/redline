@@ -11,7 +11,8 @@ for (const n of ['nearTick', 'moodTick', 'drawGround', 'drawSnow', 'drawSink', '
   const f = window[n]; if (typeof f !== 'function') { console.warn('no ' + n); continue; } window[n] = function (...a) { try { return f.apply(this, a); } catch (e) { oops('drawing, ' + n, e); for (let i = 0; i < 16; i++) g.restore(); strikeOut(n === 'person' ? a[1] : n === 'drawCar' ? a[0] : null); } }; // it skips that one thing and draws the rest
 }
 const drawAll = frame; frame = function (dt) {
-  camFix(); for (const c of [g, roofX, darkX, lightX]) tidy(c); try { drawAll(dt); OOPS.bad = 0; } catch (e) {
+  camFix(); for (const c of [gM, lowG, roofX, darkX, lightX]) tidy(c); try { drawAll(dt); g = gM; OOPS.bad = 0; } catch (e) {
+    g = gM;
     oops('frame', e); const n = ++OOPS.bad; if (n === 20) { parts = []; decals = []; bullets = []; floats.length = 0; chunks.clear(); } else if (n === 60) { people = people.filter(p => p.kind === 'pal'); cars = cars.filter(c => c.mine || ALL.some(q => q.car === c)); } else if (n === 120) pickups = pickups.filter(k => k.k === 'bag'); // still broken, so clear out whatever it could be
   }
 };

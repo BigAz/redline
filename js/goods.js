@@ -191,6 +191,10 @@ function drawTook(dt) {
   for (const q of TOOK) { q.t += dt; const e = clamp(q.t / .62, 0, 1), k = e < .45 ? ease(e / .45) : 1, m = e < .45 ? 0 : ease((e - .45) / .55), x = lerp(q.x, q.p.x, m), y = lerp(q.y - k * 13, q.p.y, m); g.globalAlpha = e > .9 ? (1 - e) * 10 : 1; putPic(q.n, x, y, lerp(8, 19, k) * (1 - m * .6)); g.globalAlpha = 1; } while (TOOK.length && TOOK[0].t > .62) TOOK.shift();
 }
 const ALLGOODS = [...new Set([...GOODS.UP.flatMap(q => Object.values(q).flat()), ...Object.values(GOODS.JOB).flatMap(q => Object.values(q).flat()), ...ANYLOOT.stash, 'bootleg bottles'])];
+let warmT = .5, warmI = 0;
+function warmPics(dt) { // paint the pictures one at a time before you get anywhere near them, so nothing is missing from a shelf when you walk in
+  if (warmI >= ALLGOODS.length || (warmT -= dt) > 0) return; warmT = .09; while (warmI < ALLGOODS.length && PICS.has(ALLGOODS[warmI])) warmI++; if (warmI < ALLGOODS.length) lootPic(ALLGOODS[warmI++]);
+}
 const NEWQ = []; let newT = 0;
 function newGood(n, v) { // the first time you ever get one of these
   if (!ALLGOODS.includes(n)) return; const f = st.found = st.found || {}; if (f[n]) return; f[n] = 1; if (NEWQ.length < 3) NEWQ.push([n, v, ALLGOODS.filter(q => f[q]).length]);

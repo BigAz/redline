@@ -97,7 +97,7 @@ function vaultTick() { const r = jobRun(); if (r.vAt && !r.vo && H.t >= r.vAt &&
 function gemIn(n, w) { return addLoot({ n, v: Math.round(jobNow().pay * jobNow().star), w, h: 1 }); }
 const press = () => { H.want = { w: 520, h: 300, sw: 640, sh: 369, x: view.w / 2, y: view.h / 2, f: c => { const s = mk(20, 12), x = s.getContext('2d'); x.drawImage(c, 0, 0, 20, 12); let n = 0, k = 0; try { const d = x.getImageData(0, 0, 20, 12).data; for (let i = 0; i < d.length; i += 4) { const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; if (v > 14) { n += v; k++; } } } catch (e) { } H.pic = c; H.lum = k ? clamp(118 / (n / k), .7, 3.2) : 1.3; } }; }; // the picture that ends up on the front page
 function shutterTick() { // photos are taken before the dials and buttons get drawn
-  const q = H.want; if (!q) return; H.want = null; const c = mk(q.w, q.h), K = view.k, w = Math.min(q.sw, view.w), h = Math.min(q.sh, view.h); c.getContext('2d').drawImage(cv, clamp(q.x - w / 2, 0, view.w - w) * K, clamp(q.y - h / 2, 0, view.h - h) * K, w * K, h * K, 0, 0, q.w, q.h); q.f(c);
+  const q = H.want; if (!q) return; H.want = null; const c = mk(q.w, q.h), K = view.K, w = Math.min(q.sw, view.w), h = Math.min(q.sh, view.h); c.getContext('2d').drawImage(cv, clamp(q.x - w / 2, 0, view.w - w) * K, clamp(q.y - h / 2, 0, view.h - h) * K, w * K, h * K, 0, 0, q.w, q.h); q.f(c);
 }
 
 /* ---------- lifting the crown ---------- */
