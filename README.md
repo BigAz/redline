@@ -300,14 +300,23 @@ Everybody who buys or sells works inside a building, with somebody behind the co
 Stores have shoppers who walk in off the street, look around, pay and leave. Offices and warehouses have workers in the daytime, banks have a line, and homes have more than one person living in them. The later it gets, the fewer people are up, so the middle of the night is the quiet time to rob a place. When something goes wrong they run for the door, and they call the cops.
 
 ## Small banks
-Every part of town from Southgate on has a small bank or something like it: credit unions, a gold and loan, a vault company. There are 13. The money is in a vault, and the only thing that opens it is a **vault drill from the black market**.
+Every part of town from Southgate on has a small bank or something like it: credit unions, a gold and loan, a vault company. There are 13. The money is in a vault, and the only thing that opens it is a **vault drill from the black market**. A vault pays more than anything else you can just walk into, so banks are the hardest places to rob. Bring armor, a big gun and friends if you have them.
 
-1. Cut the wires on the alarm box outside if you want it quiet.
-2. Put the drill on the vault door. It takes about 40 seconds and jams twice, so stay close. Everybody inside can hear it.
-3. Opening the vault sets off the alarm. Fill your bags and go. There's a stack of gold, a safe or three, a strongbox and a wall of deposit boxes. A vault pays about a fifth to a third of the next home, and it's more than you can carry in one trip.
+**What's in the way**
+- **Guards.** 3 to 5 in a small bank and 5 to 7 in a big one, with shields, rifles and vests. Some of them go home at night.
+- **Cameras** in every bank. A signal jammer blinds them. From chapter 5 on there are dye packs too.
+- **The vault calls the cops by itself.** It has its own wire, and nobody can cut that one. They're there in 8 seconds, or 25 if you killed the alarm box first.
+- **They keep coming** as long as you're in there. A cop who gets to your drill turns it off, and if you leave for too long they take it.
+- **A tracker in the money.** When you get out, the cops know where you are for 26 to 60 seconds. A signal jammer kills it.
+
+**How to do it**
+
+1. Cut the wires on the alarm box outside. It buys you time.
+2. Put the drill on the vault door. It takes about 55 seconds in a small bank and 80 in a big one, and it jams 3 or 4 times, so stay close. Everybody inside can hear it.
+3. When the vault opens they send even more. Fill your bags and go. There's a stack of gold, a safe or three, a strongbox and a wall of deposit boxes. A vault pays about a fifth to a third of the next home, and it's more than you can carry in one trip.
 4. **The first time you get into each vault there's a gun in one of the deposit boxes.** Every bank has a different one.
 
-They fill it up again after about 40 minutes of play. At night the tellers are gone and there's only a guard.
+They fill it up again after about 40 minutes of play. At night the tellers and half of the guards are gone.
 
 ## Who buys what
 Every buyer has a shop now. Park close by, walk in, and talk to them with E to see what they pay, then sell one type or all of it. What's in the trunk of a car parked outside counts too.
@@ -600,6 +609,8 @@ They drive along the streets, brake for corners, and send a second car around to
 **They search the scene.** If you're gone when they get there, they get out and look around for about 30 seconds: every room they can get into, the back door and around the corners, with flashlights when it's dark or indoors. The corner of your screen counts it down. If you're hiding close by they keep looking the whole time. Get far enough away and they forget you like always.
 
 **They come in after you.** Walk into a building with a gun and start shooting, and the cops don't wait on the sidewalk. They line up at the door for a second and go in together. When there are enough of them, one watches the back door. Duck out of sight in there and they check it room by room for about 25 seconds before they give up. Slip out another way and you can still lose them.
+
+**Backup.** If the cops die inside a building, the others notice that nobody answers the radio. The corner of your screen counts down 10 seconds, and then more of them show up and go in. Every time it happens they send more. Get out before they're there and they only find an empty building.
 
 You can drive through shop and house windows and doors, but it's loud, and it sets off the alarm if there is one.
 

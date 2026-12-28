@@ -31,6 +31,17 @@ function sweepTick(dt) { // host: the clock on every scene
 function sweepHold(dt) { // while they're looking and you're still around, they don't give up. Get away from there and they forget you like always
   const s = lost.sw; if (!s || !unseen || heat <= 0) return; if (s.t > 0 && hyp(mark.x - s.x, mark.y - s.y) < 640 && !deepAt(mark)) lastSeen = Math.min(lastSeen, 6); else if (s.t <= 0 && lastSeen < 11) lastSeen = 11;
 }
+/* ---------- officer down ---------- */
+// cops who die inside a building don't answer their radio. Whoever is left calls it in, and if nobody's left, more of them come to see why. Every time it happens they send more
+const RADIOT = 10, UPR = 900;
+function copDown(p) { // host, as whoever did it. On a heist night the siege already keeps sending them
+  const b = buildings[bAt(p.x, p.y)] || buildings[bAt(P.x, P.y)]; if (live() || deepAt(p) || deepAt(P) || heat <= 0) return; if (!b || b.home || b.tower) { copT = Math.max(copT, 12); return; } const x = p.x, y = p.y; lost.od = 1;
+  const left = people.some(q => q !== p && q.kind === 'cop' && !q.dead && !q.gone && !(q.ko > 0) && ours(q) && hyp(q.x - x, q.y - y) < UPR) || cars.some(c => c.cop && !c.patrol && !c.boom && c.crew > 0 && ours(c) && hyp(c.x - x, c.y - y) < UPR);
+  if (left) { copT = Math.max(copT, 8); if (!unseen) { if (lastSeen > 2) { lost.x = lk.x = x; lost.y = lk.y = y; lastSeen = 2; } if (lost.sg) lost.sg.t = SIEGE; } return; }
+  lost.bn = (lost.bn || 0) + 1; lost.bk = 1; heat = Math.max(heat, Math.min(76, 12 + lost.bn * 12)); heatGoal = Math.max(heatGoal, heat); lastLevel = level(); unseen = true; respond = RADIOT; onWay = 0; lastSeen = 5; copT = 0; lost.x = lk.x = x; lost.y = lk.y = y; lost.sw = lost.sg = null; for (const c of cars) if (ours(c)) c.hunting = 0;
+  hooks.both(pick(['They stopped answering their radio. Backup is on the way.', 'Officers down. Backup is on the way.', 'Nobody’s answering the radio in there. They’re sending more.'])); snd.play('up'); hooks.changed();
+}
+const towed = c => { let n = 0; for (const q of cars) if (q.cop && !q.patrol && !q.crew && !q.gone && !manned(q)) n++; return n > 3 && !duo().some(q => hyp(c.x - q.x, c.y - q.y) < viewOf(q) + 60 && [-20, 0, 20].some(k => los(q.x, q.y, c.x + Math.cos(c.a) * k, c.y + Math.sin(c.a) * k))); }; // the street outside doesn't fill up with empty police cars
 function drawTorches(on, night) { // cops on foot have flashlights, in the dark and indoors
   for (const p of people) { if (p.kind !== 'cop' || p.dead || p.down > 0 || p.ko > 0 || !on(p.x, p.y, 130) || p.muz > 0 || p.zap > 0) continue; const inn = bAt(p.x, p.y), k = Math.max(inn ? .16 : 0, night * .24); if (k < .05) continue; const L = 120, x = p.x + Math.cos(p.a) * 10, y = p.y + Math.sin(p.a) * 10, q = g.createRadialGradient(x, y, 4, x, y, L); q.addColorStop(0, `rgba(255,246,214,${k * 1.7})`); q.addColorStop(1, 'rgba(255,246,214,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(x, y); for (let i = 0; i <= 9; i++) { const a = p.a - .42 + i / 9 * .84, d = ray(x, y, Math.cos(a), Math.sin(a), L, isOpaque); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.fill(); }
 }

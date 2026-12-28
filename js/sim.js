@@ -121,9 +121,9 @@ function crime(n, at) { // police get sent to where it happened. They only come 
 let lastLevel = 0;
 function heatTick(dt) {
   if (heat <= 0) { heatGoal = respond = onWay = 0; lastLevel = 0; unseen = false; return; }
-  if (respond > 0) { const a = Math.ceil(respond); respond -= dt; if (Math.ceil(respond) < a) snd.play('click'); if (respond <= 0) { respond = 0; if (unseen) onWay = 9; } }
+  if (respond > 0) { const a = Math.ceil(respond); respond -= dt; if (Math.ceil(respond) < a) snd.play('click'); if (lost.bk) lastSeen = Math.min(lastSeen, unseen ? 5 : 3); if (respond <= 0) { respond = lost.bk = 0; if (unseen) onWay = 9; } }
   if (unseen) { // they're at the scene, looking around
-    if (respond > 0 || onWay > 0) { lastSeen = 5; onWay = Math.max(0, onWay - dt); if (cars.some(c => c.cop && !c.patrol && ours(c) && (c.out || hyp(c.x - lost.x, c.y - lost.y) < 170))) { respond = onWay = 0; sweepStart(); } }
+    if (respond > 0 || onWay > 0) { lastSeen = 5; onWay = Math.max(0, onWay - dt); if (cars.some(c => c.cop && !c.patrol && !c.boom && ours(c) && (c.out || hyp(c.x - lost.x, c.y - lost.y) < 170) && manned(c))) { respond = onWay = 0; sweepStart(); } }
   } else {
     if (lastSeen < 1.5 && chasing()) heatGoal = Math.max(heatGoal, Math.min(75, Math.max(heatGoal, heat) + dt * .35)); // the longer they chase you, the more they send
     if (lastSeen < 6 && heat < heatGoal) heat = Math.min(heatGoal, heat + dt * .8); if (lastSeen >= 6) heatGoal = heat;
@@ -215,7 +215,7 @@ function hurt(p, d, a, mine, x) {
   decal({ k: 'pool', x: p.x, y: p.y, a: R() * TAU });
   if (mine) {
     const own = p.den || p.mob || oldWay(buildings[p.b]), n = p.kind === 'guard' || p.kind === 'gang' ? 12 : 20; if (own) p.found = 1;
-    if (p.kind === 'cop') crime(16, p); else if (patrolSees(340)) { crime(n, p); p.found = 1; } else if (!own) doBad('kill', n, 1.8); if (p.kind === 'gang') { drop('cash', p.x, p.y, (15 + R() * 45) * (p.den ? gWorth(p.den - 1) : world.hangs[p.h - 1] ? gWorth(world.hangs[p.h - 1].g) : p.bg ? gWorth(p.bg) : WORTH[p.mob ? 1 : 0]) | 0); if (R() < .3 && !p.den && !p.mob) louNews('gang'); }
+    if (p.kind === 'cop') { crime(16, p); copDown(p); } else if (patrolSees(340)) { crime(n, p); p.found = 1; } else if (!own) doBad('kill', n, 1.8); if (p.kind === 'gang') { drop('cash', p.x, p.y, (15 + R() * 45) * (p.den ? gWorth(p.den - 1) : world.hangs[p.h - 1] ? gWorth(world.hangs[p.h - 1].g) : p.bg ? gWorth(p.bg) : WORTH[p.mob ? 1 : 0]) | 0); if (R() < .3 && !p.den && !p.mob) louNews('gang'); }
     if (p.kind === 'ped' || p.kind === 'clerk') drop('cash', p.x, p.y, 10 + R() * 40 | 0);
     if (p.kind === 'cop' || p.kind === 'guard' || p.kind === 'gang') { drop('ammo', p.x + 6, p.y, 12); if (R() < .35) drop('med', p.x - 8, p.y + 4, 30); }
   }
@@ -302,7 +302,8 @@ function spawnTraffic(cop) { const pat = cop === 'patrol', chase = cop === true 
 }
 let copN = 0;
 const COPCARS = [0, 1, 2, 3, 4, 5], COPFOOT = [0, 2, 3, 5, 7, 9]; // most police cars and officers on foot at each heat level
-const onFoot = () => people.reduce((n, p) => n + (p.kind === 'cop' && !p.dead && ours(p)), 0), chasing = () => cars.reduce((n, c) => n + (c.cop && !c.patrol && !c.boom && ours(c) ? 1 : 0), 0);
+const manned = c => c.crew > 0 || people.some(p => p.car0 === c && !p.dead && !p.gone && !(p.ko > 0)); // a police car whose cops are all dead is only a parked car
+const onFoot = () => people.reduce((n, p) => n + (p.kind === 'cop' && !p.dead && ours(p)), 0), chasing = () => cars.reduce((n, c) => n + (c.cop && !c.patrol && !c.boom && ours(c) && (live() || manned(c)) ? 1 : 0), 0);
 const viewR = () => view.w / 2 / cam.z * 1.15 + (AIM.k ? hyp(cam.x - ME.x, cam.y - ME.y) : 0); // aiming lets you see farther, so nobody shows up out of thin air there
 function nextStreet(c) { // pick where to go at the end of this street, and the line to take through the junction
   const e = edges[c.e], n = endOf(e, c.dir), h = roadP(e, c.dir, e.len, 0), o = n.arms.filter(p => p.e !== e && edgeOpen(p.e)), L = c.lead && c.lead.went && c.lead.went.slice().reverse().find(q => q[0] === n.id && q[2] === e.id); let w = 0, f = L ? edges[L[1]] : c.hunting && o.length ? huntStreet(c, n, o, h) : null; if (!f) for (const p of o) { const k = .5 + Math.max(0, Math.cos(p.a) * h.tx + Math.sin(p.a) * h.ty) * 1.2; w += k; if (R() * w < k) f = p.e; } f = f || e; if (c.esc || c.cvoy || c.type === 'armor') { c.went = c.went || []; c.went.push([n.id, f.id, e.id]); if (c.went.length > 9) c.went.shift(); } // the rest of the convoy takes the same turn
@@ -394,10 +395,10 @@ const SKIN = ['#8d5a3c', '#c99773', '#e0b48f', '#6b4329', '#a87050'], HAIR = ['#
 function mkP(kind, x, y, o) { const p = Object.assign({ nid: NET.id(), cs: cur, kind, x, y, a: R() * TAU, hp: 40, walk: 0, t: 0, st: 'idle', skin: pick(SKIN), hair: pick(HAIR), shirt: pick(SHIRT), cool: 1, vis: 0 }, o); people.push(p); return p; }
 const mkPed = (x, y) => mkP('ped', x, y, { d: R() * 4 | 0, shirt: shirtAt(x, y), hood: R() < .34 * (1 - sunAt(x, y)) + .5 * WX.snow, umb: R() < .46 && pick(['#2b2d31', '#5a2826', '#2f4a55', '#3a4a34', '#6a5a2c', '#2b2d31']), ...fanLook() });
 // regular cops only ever carry pistols. SWAT shows up at heat 5, about one in three, and they bring rifles
-const mkCop = (x, y, c) => { const swat = level() >= 5 && copN % 3 === 0 || !!c && c.type === 'swat' && level() >= 4; return mkP('cop', x, y, { hp: swat ? 110 : 60, shirt: swat ? '#1d2126' : '#26364c', cap: '#161c26', car0: c, swat, gun: swat ? 'rifle' : 'pistol', cool: .7 }); };
+const mkCop = (x, y, c) => { const swat = level() >= 5 && copN % 3 === 0 || !!c && c.type === 'swat' && level() >= 4; return mkP('cop', x, y, { hp: (swat ? 110 : 60) + Math.min(40, (lost.vb || 0) * 3.5), shirt: swat ? '#1d2126' : '#26364c', cap: '#161c26', car0: c, swat, gun: swat ? 'rifle' : 'pistol', cool: .7 }); };
 function activate(b) {
-  b.live = true; dogOut(b); if (b.plan === 'hall') hallFolk(b); if (b.den) { denFill(b); return; }
-  for (const s of b.spawns) { if (s.dead && b.shop && !b.home) s.dead = false; if (s.dead) continue; const o = { b: b.id, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2 }; if (b.op && s.k === 'h') mkP('ped', s.x, s.y, { ...o, st: 'stand', hood: false, umb: false, told: 0, shirt: pick(b.op === 'casino' || b.op === 'yacht' ? ['#1d1f24', '#7a1f3a', '#e8e4da', '#2f3f6a', '#c9a24a'] : ['#4a5a6a', '#6a5a4a', '#8f8a80']) }); else if (s.k === 'N') { if (!b.closed && !(b.vault && busyK('bank') === 0)) mkP('clerk', s.x, s.y, isKeeper(b, s) ? { ...o, ...keeperLook(b) } : o); } else if (s.k === 'h') { if (!nobodyIn(b)) homeLife(mkP('res', s.x, s.y, o), b); } else if (s.k === 'q') mkP('ped', s.x, s.y, Object.assign(o, { st: 'dance', shirt: pick(['#7a3b5c', '#2f6a70', '#8a6a2c', '#4a3f7a', '#8f8a80']) })); else mkP('guard', s.x, s.y, Object.assign(o, guardKit(b, s))); } folkIn(b); if (b.op) floorFolk(b);
+  b.live = true; bankCrew(b); dogOut(b); if (b.plan === 'hall') hallFolk(b); if (b.den) { denFill(b); return; }
+  for (const s of b.spawns) { if (s.dead && b.shop && !b.home) s.dead = false; if (s.dead || bankOff(s)) continue; const o = { b: b.id, sp: s, hx: s.x, hy: s.y, a: Math.PI / 2 }; if (b.op && s.k === 'h') mkP('ped', s.x, s.y, { ...o, st: 'stand', hood: false, umb: false, told: 0, shirt: pick(b.op === 'casino' || b.op === 'yacht' ? ['#1d1f24', '#7a1f3a', '#e8e4da', '#2f3f6a', '#c9a24a'] : ['#4a5a6a', '#6a5a4a', '#8f8a80']) }); else if (s.k === 'N') { if (!b.closed && !(b.vault && busyK('bank') === 0)) mkP('clerk', s.x, s.y, isKeeper(b, s) ? { ...o, ...keeperLook(b) } : o); } else if (s.k === 'h') { if (!nobodyIn(b)) homeLife(mkP('res', s.x, s.y, o), b); } else if (s.k === 'q') mkP('ped', s.x, s.y, Object.assign(o, { st: 'dance', shirt: pick(['#7a3b5c', '#2f6a70', '#8a6a2c', '#4a3f7a', '#8f8a80']) })); else mkP('guard', s.x, s.y, Object.assign(o, guardKit(b, s))); } folkIn(b); if (b.op) floorFolk(b);
 }
 function resetB(b) { NET.ev('rb', b.id); b.cut = b.alert = 0; b.mobT = b.mobN = 0; b.hot = b.alarm = b.trespass = b.quiet = b.hit = 0; for (const s of b.spawns) s.dead = false; for (const o of objects) if (o.b === b.id) resetO(o); for (const d of doors) if (d.b === b.id) { d.lock = d.lock0; d.sm = 0; if (d.kind === 'J') { d.open = false; for (const k of d.tiles) solid[k] = S.BARS; } if (d.down) { d.down = 0; d.open = false; d.s = 0; for (const k of d.tiles) solid[k] = S.DOOR; } } for (const [k, g] of glassAt) if (g.b === b.id) solid[k] = S.GLASS; xtAgain(b); vaultEmpty(b); }
 function resetO(o) { if (o.got || o.gr) o.rn = (o.rn || 0) + 1; o.got = false; o.dy = o.dm = 0; o.cracked = o.sm = o.gr = o.open = o.touched = o.val = 0; if (o.tile) { solid[o.tile] = S.PROP; if (o.b !== STREET) delete o.tile; } }
@@ -592,7 +593,7 @@ function wantedTick(dt) { // one manhunt. Heat only drops while nobody can see y
   if (heat > 0 && !unseen && lastSeen > 0 && lastSeen < 1.1) { lk.x = lost.x = mark.x; lk.y = lost.y = mark.y; } // they saw which way you turned
   if (heat > 0 && unseen && (respond > 0 || onWay > 0)) { lk.x = lost.x; lk.y = lost.y; huntT = 2; } else if (heat > 0 && lastSeen > 4 && (huntT -= dt) < 0) { huntT = 3.5; const r = unseen ? 30 + R() * 110 : Math.min(620, 160 + lastSeen * 26), a = R() < .6 && lost.va !== undefined ? lost.va + (R() - .5) * 2 : R() * TAU; lk.x = clamp(lost.x + Math.cos(a) * r, 300, MW * T - 300); lk.y = clamp(lost.y + Math.sin(a) * r, 300, MH * T - 300); } // then they search block by block
   sweepHold(dt); raidTick(dt); if (heat > 0 && lastSeen > (unseen ? 10 : 4.5) / lieK()) { heat = Math.max(0, heat - dt * lieK() * ((buildings[bAt(mark.x, mark.y)] || {}).home ? 9 : 5)); if (heat === 0) { hooks.both(unseen ? 'They gave up looking.' : 'You lost them. They forgot all about you.'); forget(); hooks.changed(); } }
-  heatTick(dt); if (!deepAt(mark) && (copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 3.1) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : 4) && as(mark, () => spawnTraffic(true))) copT = 5;
+  heatTick(dt); if (!deepAt(mark) && (copT -= dt) < 0 && heat > 0 && respond <= (unseen ? 3.6 : 3.1) && chasing() < COPCARS[level()] && lastSeen < (unseen ? 9 : lost.od && lost.sg ? 4.6 : 4) && as(mark, () => spawnTraffic(true))) copT = 5;
   if (!deepAt(mark)) as(mark, () => { roadblock(dt); ramTick(dt); });
 }
 

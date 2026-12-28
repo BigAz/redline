@@ -6,6 +6,7 @@
 const ROLES = {
   std: { hp: 65, gun: 'pistol' }, bat: { hp: 75, gun: 'bat' }, shield: { hp: 95, gun: 'pistol', shirt: '#23303a', cap: '#11161b' }, sharp: { hp: 55, gun: 'rifle', shirt: '#2f2a3a', cap: '#17141d' }, rush: { hp: 85, gun: 'smg', shirt: '#3a2422', cap: '#1a1a1d' }, toss: { hp: 70, gun: 'pistol' } }; // toss: throws something at your feet. See turf2.js
 function guardKit(b, s) { // who works here: the richer the place, the better the security
+  if (s.bk) return bankKit(b, s);
   const n = b.spawns.filter(q => q.k === 'G').indexOf(s), t = Math.min(7, b.tier), role = s.k !== 'G' ? 'rush' : t <= 2 ? 'std' : t === 3 ? ['std', 'bat', 'std', 'shield'][n & 3] : ['shield', 'std', 'sharp', 'rush'][(n + b.id) & 3], k = ROLES[role];
   return { role, hp: k.hp + (b.mob ? -8 : (t - 1) * 5) + (s.k !== 'G' ? 45 : 0), gun: k.gun, shirt: b.mob ? '#37474a' : k.shirt || '#2b2b30', cap: b.mob ? GANGS[1].c : k.cap || '#1a1a1d' };
 }
