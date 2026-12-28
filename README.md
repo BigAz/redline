@@ -500,6 +500,8 @@ Buy your first home and Gerald turns up outside it. Talk to him to hire a crew: 
 
 You can bring three, and **six once you have the Paper Row loft** in chapter 7, because the later heists are bigger. Two people with the same job help each other: two drivers bring a tougher van, two hackers buy more time, two safecrackers work faster and two shooters draw more fire. In a crew of more than three, everybody takes a smaller share.
 
+**They keep their guns hidden** until somebody notices you. When the alarm goes off, or somebody starts shooting, the guns come out.
+
 **They carry bags too.** On a heist, walk up to one of them and hold E to hand over a bag, or throw it to them with G. Two bags each. It counts as part of the take right away.
 
 ## The big scores
