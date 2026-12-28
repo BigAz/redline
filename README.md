@@ -271,6 +271,8 @@ Pick something up to look at it.
 
 **The big places have a real entrance too.** The Lucky Nine has a red carpet, the evidence building has steps and blue lamps, the studio has its stage door, and the print works and the airport have loading doors. The museum has a garage on its right side: a real building with a forklift, crates and the stairs down to the storage rooms.
 
+**Every heist floor is its own place.** The casino has a pit with roulette and craps, slot machines, a stage and a buffet. The museum has a dinosaur, the yacht has a pool and a dance floor, the studio has three movie sets, and the airport's suitcases really go around. The big vaults have a round floor, walls full of deposit boxes and whole pallets of gold, cash or chips. Every bank vault in the city has steel floors and boxes on the walls too.
+
 **Doors.** Every way into a building has a canopy over it, a mat and a light, and a small mark on your map: yellow is open, orange is locked. Nobody else can get through a locked door. If you lock yourself in with no other way to reach you, the cops kick it down.
 
 ## Bags
@@ -279,6 +281,8 @@ Loot goes into bags you carry, two at most. Put them in a car trunk, then sell t
 Hold G to throw a bag. It clears fences and counters, bounces off walls, and can land right in an open trunk.
 
 **You can see what you're stealing.** All 125 kinds of loot have their own picture: in the display case, on the desk, in the open safe, flying into your bag and on the buyer's table. The first time you get one, a card shows you what it is.
+
+**What it looks like is what you get.** Racks and chests full of chips give you chips, a wrapped pallet of cash gives you cash, and a stack of gold bars gives you gold. The pile gets smaller while you take from it.
 
 **Every new area has new things to steal.** You start with pocket knives and tube TVs and end up with jeweled eggs and masterpieces. Heists have their own loot too. When you move, a card shows what people keep around there.
 
@@ -648,6 +652,10 @@ Time slows down when you drop the last one in a fight, take out a boss, shoot do
 To add a song for everybody, put an mp3 that's free to use in `music/` and add its file name, its title and how many seconds it lasts to `STATIONS` at the top of `js/radio.js`. The 16 songs that are in there are free to use (CC0). They come from [FreePD](https://freepd.com), except "Fire Place" by HoliznaCC0.
 
 The guns come from the Free Firearm Sound Library by Ben Jaszczak (CC0). The rain is "Calming Rain" by liecio and the thunder is "Thunder Clap", both from Pixabay. The breaking glass is by kave_msri, also from Pixabay. The rest comes from Kenney, OpenGameArt and SFX Kit by Wyzowl, all CC0. They're packed into `js/sfx.js`, and `js/audio.js` decides what you hear.
+
+Every kind of building sounds different inside: washers, fryers, fridges, a tattoo gun, pool balls, typewriters, a clock at somebody's house. On a heist floor the sound comes from the furniture itself, so you hear the slot machines get louder as you walk up to them. Work sounds need somebody there to do the work, and the hums stop when the power goes out. Those are in `js/sfx2.js`, also CC0 or made from scratch, and `js/rooms.js` decides where you hear them.
+
+The heist floors are laid out in `js/floors.js`, and `js/interior.js` draws everything that stands on them.
 
 **Voices:** everybody who talks is recorded with [ElevenLabs](https://elevenlabs.io).
 

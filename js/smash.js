@@ -11,7 +11,7 @@ function smashInfo(a) { // what the next tap does, and how far along you are
   if (a.k === 'cash') return { n: a.n, done: a.done }; if (a.k === 'box') return { phase: 'box', n: 0, done: 0, label: 'Cut the alarm wires' };
   if (a.k === 'door') { const sl = meleeNow().id === 'sledge', q = P.snk && st.tools.crowbar && !sl; return { phase: 'smash', n: q ? 4 : hitsFor(null, 'door'), done: a.o.sm || 0, label: sl ? 'Knock it down' : q ? 'Pry it open quietly' : st.tools.crowbar ? 'Pry it open' : 'Kick it in' }; }
   const o = a.o, L = a.L, h = hitsFor(L); if (L.pick && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Pick the lock' }; if (L.crack && !o.open) return { phase: 'crack', n: 0, done: 0, label: 'Crack the safe' };
-  if (!o.cracked && (o.sm || 0) < h) return { phase: 'smash', n: h, done: o.sm || 0, label: 'CjmP'.includes(o.t) ? 'Smash it open: ' + goodAt(o, a.b, 0) : 'Smash it open' };
+  if (!o.cracked && (o.sm || 0) < h) return { phase: 'smash', n: h, done: o.sm || 0, label: 'CjmPX'.includes(o.t) ? 'Smash it open: ' + goodAt(o, a.b, 0) : 'Smash it open' };
   if (L.pull) return { phase: 'pull', n: L.pull, done: o.gr || 0, label: 'Grab the ' + goodAt(o, a.b, 0) };
   return { phase: 'grab', n: L.grabs, done: o.gr || 0, label: L.pocket && !(live(a.b) && o.t !== 'Q') || L.guns || o.t === 'E' ? 'Grab it all' : 'Grab the ' + goodAt(o, a.b, o.gr) };
 }

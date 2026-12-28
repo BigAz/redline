@@ -9,7 +9,7 @@ const blend = (tbl, x, y) => { // smooth from block to block, so walking there f
   return lerp(lerp(f(i, j), f(I, j), a), lerp(f(i, J), f(I, J), a), b);
 };
 const luxT = (x, y) => blend(LUX, x, y), sunAt = (x, y) => clamp(blend(SUNNY, x / T, y / T) + st.hm * .015, 0, 1); // every home you buy also lets a little more sun into the whole city
-const luxB = b => LUX[Math.min(5, b.area || 0)];
+const luxB = b => b.lx !== undefined ? b.lx : LUX[Math.min(5, b.area || 0)];
 const hexN = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }, toHex = a => '#' + a.map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
 const mix2 = (a, b, t) => { const p = hexN(a), q = hexN(b); return toHex(p.map((v, i) => lerp(v, q[i], t))); };
 const ramp = (a, b) => Array.from({ length: 17 }, (_, i) => mix2(a, b, i / 16)), at16 = (r, t) => r[Math.round(clamp(t, 0, 1) * 16)];

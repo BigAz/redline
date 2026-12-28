@@ -89,7 +89,7 @@ function fillPlan(b, v, mirror) { // put one of the floor plans into a building
     const tx = ox + x, ty = oy + y, i = idx(tx, ty);
     solid[i] = S.NONE; furn[i] = 0;
     const cx = (tx + .5) * T, cy = (ty + .5) * T;
-    if (c === '#') solid[i] = S.WALL; else if (c === '%' || b.plan === 'hall' && (c === '1' || c === '2')) solid[i] = S.PROP;
+    const dk = b.key && FURNI[b.key] && FURNI[b.key].at.has(y * w + x); if (dk) NOSH.add(i); if (c === '#') solid[i] = S.WALL; else if (c === '%' || b.plan === 'hall' && (c === '1' || c === '2')) solid[i] = S.PROP;
     else if (c === 'W') { solid[i] = S.GLASS; if (!seen.has(key(x, y))) { const g = group(x, y).map(([a, d]) => idx(ox + a, oy + d)); const rec = { tiles: g, b: id }; g.forEach(k => glassAt.set(k, rec)); } }
     else if ('DLKVHJ'.includes(c)) {
       solid[i] = c === 'V' ? S.VAULT : c === 'J' ? S.BARS : S.DOOR;
@@ -100,7 +100,7 @@ function fillPlan(b, v, mirror) { // put one of the floor plans into a building
         doors.push(d); d.tiles.forEach(k => doorAt.set(k, d));
       }
     }
-    else if ('csbtokdpF'.includes(c)) { solid[i] = S.PROP; furn[i] = c.charCodeAt(0); }
+    else if ('csbtokdpF'.includes(c)) { solid[i] = S.PROP; furn[i] = dk ? 0 : c.charCodeAt(0); }
     else if (LOOT[c] && c !== 'X' && c !== 'U') {
       solid[i] = S.PROP; furn[i] = 0; if (c === 'O') NOSH.add(i);
       objects.push({ t: c, x: cx, y: cy, b: id, got: false, prog: 0 });
@@ -108,7 +108,7 @@ function fillPlan(b, v, mirror) { // put one of the floor plans into a building
     else if (c === 'X' || c === 'U') {
       if (!seen.has(key(x, y))) {
         const g = group(x, y), mx = g.reduce((s, q) => s + q[0], 0) / g.length, my = g.reduce((s, q) => s + q[1], 0) / g.length;
-        const ob = { t: c, x: (ox + mx + .5) * T, y: (oy + my + .5) * T, b: id, got: false, prog: 0 };
+        const span = n => Math.max(...g.map(q => q[n])) - Math.min(...g.map(q => q[n])) + 1, ob = { t: c, x: (ox + mx + .5) * T, y: (oy + my + .5) * T, b: id, got: false, prog: 0, gw: span(0), gh: span(1) };
         objects.push(ob); b.score = ob;
       }
       solid[i] = S.PROP;

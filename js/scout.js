@@ -45,7 +45,7 @@ const COVER = {
     { c: 'b', l: 'Tie your shoe', t: 6, v: 'help', bar: 'Tying your shoe', end: ['Double knot.'] }] },
   airport: { n: 3, who: 'worker', what: 'Work', see: ['cam', 'guard', 'way'], way: 'The cargo hall', acts: [
     { c: 'c', l: 'Sort the suitcases', t: 9, v: 'lift', bar: 'Sorting suitcases', end: ['One of them was ticking. It was a clock.', 'You sent somebody’s bag to Norway.'] },
-    { c: 'j', l: 'Put your lunch in a locker', t: 7, v: 'use', bar: 'Putting your lunch away', end: ['Somebody else’s lunch looks better.'] },
+    { c: 'b', l: 'Put your lunch in a locker', t: 7, v: 'use', bar: 'Putting your lunch away', end: ['Somebody else’s lunch looks better.'] },
     { c: 'm', l: 'Move a box', t: 8, v: 'lift', bar: 'Moving a box', end: ['It says shoes. It doesn’t sound like shoes.', 'Lift with your legs.'] },
     { c: 't', l: 'Put a sticker on it', t: 7, v: 'write', bar: 'Putting stickers on things', end: ['Fragile. Probably.'] },
     { c: 'o', l: 'Take a break', t: 7, v: 'read', bar: 'Taking a break', end: ['Best part of the job.'] }] },
@@ -214,10 +214,7 @@ function drawWaysDown(on) { // stairs and hatches inside the real buildings, so 
   const b = LV('dock'); if (!b || !on((b.x + 5) * T, (b.y + 6) * T, 150)) return; const s = marksOf(b, '2')[0], X = b.x * T, Y = b.y * T; g.strokeStyle = 'rgba(224,169,44,.75)'; g.lineWidth = 2; g.setLineDash([9, 7]); for (const v of [4.100, 7.900]) { g.beginPath(); g.moveTo(X + 74, Y + v * T); g.lineTo(X + 9 * T, Y + v * T); g.stroke(); } g.setLineDash([]); if (s) stairPic(s.x + 6, s.y - 2, 'down');
   g.save(); g.translate(X + 3 * T, Y + 6 * T); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-14, -9, 32, 24); g.fillStyle = '#23262a'; for (const [x, y] of [[-11, -13], [-11, 8], [6, -13], [6, 8]]) g.fillRect(x, y, 7, 5); g.fillStyle = '#e0a92c'; rr(g, -15, -10, 24, 20, 3); g.fill(); g.fillStyle = '#c98a1f'; g.fillRect(-15, -10, 6, 20); g.fillStyle = '#2b2f33'; rr(g, -7, -7, 11, 14, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-14, -9, 22, 1.500); g.fillStyle = '#4a5055'; g.fillRect(9, -10, 3, 20); g.fillStyle = '#8f979b'; g.fillRect(12, -7, 12, 2.600); g.fillRect(12, 4.500, 12, 2.600); g.restore();
 }
-function drawFloorLife(on) { // what moves: the lights on the slots, and the suitcases on the belt
-  const b = lvAt(P); if (!b || b.key !== 'cas1' && b.key !== 'air1') return; if (b.flN !== layN) { b.flN = layN; b.fl = []; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const c = b.rows[y][x]; if (b.key === 'cas1' && c === 'k') b.fl.push({ x: (b.x + x) * T, y: (b.y + y) * T }); else if (b.key === 'air1' && c === 'c' && b.rows[y][x - 1] !== 'c') { let n = 1; while (b.rows[y][x + n] === 'c') n++; b.fl.push({ x: (b.x + x) * T, y: (b.y + y) * T, w: n * T }); } } }
-  if (b.key === 'cas1') { for (const [i, s] of b.fl.entries()) { if (!on(s.x + 8, s.y + 8, 12)) continue; const k = (blink * 2.600 + i * 1.700) % 3 | 0; g.fillStyle = ['rgba(255,214,90,.95)', 'rgba(255,90,80,.95)', 'rgba(120,210,255,.95)'][k]; g.fillRect(s.x + 3 + k * 3.600, s.y + 1.700, 2.600, 1.300); } return; }
-  for (const [i, s] of b.fl.entries()) { if (!on(s.x + s.w / 2, s.y + 8, s.w / 2)) continue; g.save(); g.beginPath(); g.rect(s.x + 5, s.y - 4, s.w - 10, 24); g.clip(); const n = Math.floor(s.w / 74), L = n * 74; for (let k = 0; k < n; k++) { const u = (k * 74 + blink * 15 + i * 31) % L * (s.w / L), X = s.x + u, z = 9 + (k * 5 + i * 3) % 5, h = 9 + k % 3; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(X - z + 1.500, s.y + 9 - h / 2, z * 2, h); g.fillStyle = ['#7a2f2a', '#2f4a6a', '#3a3d40', '#6a5a3a', '#2f6a5a'][(k + i) % 5]; rr(g, X - z, s.y + 7 - h / 2, z * 2, h, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(X - z + 1, s.y + 7.500 - h / 2, z * 2 - 2, 1); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X - z * .5, s.y + 7 - h / 2, 1.400, h); g.fillRect(X + z * .5, s.y + 7 - h / 2, 1.400, h); } g.restore(); }
+function drawFloorLife(on) { roomLife(on); // what moves in there: slot machines, belts, water, screens. See interior.js
 }
 
 /* ---------- the plain kind: do three normal things, and see everything ---------- */

@@ -25,11 +25,14 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
     horn: (t, v) => { O(t, 370, 368, .09 * v, .35, 'square'); O(t, 440, 438, .09 * v, .35, 'square'); }, msg: (t, v) => { O(t, 660, 660, .07 * v, .09, 'square'); O(t + .13, 660, 660, .07 * v, .09, 'square'); }, alarm: (t, v) => O(t, 1040, 780, .1 * v, .3, 'square'), static: (t, v) => N(t, 2600, .8, .12 * v, .28, 'bandpass'),
   };
   /* ---------- the recordings ---------- */
-  let BUF = null, BUF2 = null, MAP = null, busy = 0; const last = {}, when = {};
+  let BUF = null, BUF2 = null, BUF3 = null, MAP = null, busy = 0, busy3 = 0; const last = {}, when = {};
   const bankIn = () => { // unpack them once, after the first click
     if (busy || !A || !window.SOUNDS) return; busy = 1; const un = k => { const raw = atob(SOUNDS[k]), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i); SOUNDS[k] = ''; return u.buffer; };
     A.decodeAudioData(un('d2'), b => { BUF2 = b; }, () => { }); A.decodeAudioData(un('d'), b => { BUF = b; MAP = SOUNDS.m; snd.ready = 1; }, () => { });
   };
+  const bank3 = () => { // what buildings sound like. It comes in a bit later, when everything else is already there
+    if (busy3 || !MAP || A.currentTime < 5) return; busy3 = 1; const q = [...document.scripts].map(s => s.src).find(s => /js\/sfx\.js/.test(s)); if (!q) return; const e = document.createElement('script'); e.async = true; e.src = q.replace('js/sfx.js', 'js/sfx2.js'); e.onload = () => { const D = window.SOUNDS3; if (!D) return; const raw = atob(D.d), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i); D.d = ''; A.decodeAudioData(u.buffer, b => { BUF3 = b; Object.assign(MAP, D.m); }, () => { }); }; document.head.append(e);
+  }, bufOf = n => n === 2 ? BUF3 : n ? BUF2 : BUF;
   // [which recording, how fast, how loud]
   const GUNSND = { // real guns: Walther 9mm, Bersa .380, Smith & Wesson .38, Colt .45, Swedish K, PPSh, AR-15, SKS, AK-47, Arisaka, Marlin, Winchester, Benelli and more
     pistol: ['pistol'], pocket: ['small'], revolver: ['revolver'], sawed: ['sawed'], burst: ['pistol', 1.08, .92], machine: ['ppsh', .97], cannon: ['cannon'], double: ['double'], smg: ['smg'], shotgun: ['shotgun'], crossbow: ['twang'], pdw: ['ppsh', 1.14, .92], carbine: ['carbine'], rifle: ['rifle'],
@@ -41,12 +44,12 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
   let live0 = 0; const you = () => WATCH || P;
   function hear(n, o = {}) { // play one recording. x, y = where it is, v = volume, r = speed, at = seconds from now
     const l = MAP && MAP[n]; if (!l || !BUF || A.state !== 'running') return false; const now = A.currentTime; if (!o.at && now - (when[n] || -9) < .018 || live0 > 40) return true; let soft = 1; if (n === 'pane') { if (now - (when[n] || -9) < .11) return true; if (now - (when[n] || -9) < .6) soft = .55; } if (!o.at) when[n] = now; // a whole storefront goes as one crash, not ten
-    const i = l.length > 1 ? ((last[n] || 0) + 1 + (Math.random() * (l.length - 1) | 0)) % l.length : 0; last[n] = i; const [off, dur, g, two] = l[i]; if (two && !BUF2) return false; let v = g * (o.v === undefined ? 1 : o.v) * soft, cut = o.cut || 0, pan = o.pan || 0, near = 1;
+    const i = l.length > 1 ? ((last[n] || 0) + 1 + (Math.random() * (l.length - 1) | 0)) % l.length : 0; last[n] = i; const [off, dur, g, two] = l[i]; if (!bufOf(two)) return false; let v = g * (o.v === undefined ? 1 : o.v) * soft, cut = o.cut || 0, pan = o.pan || 0, near = 1;
     if (o.x !== undefined) {
       const u = you(), dx = o.x - u.x, dy = o.y - u.y, d = Math.hypot(dx, dy), R0 = o.far || FAR[n] || 620, k = 1 - d / R0; if (k <= .02) return true; v *= k * k; pan = d < 24 ? 0 : clamp(dx / 460, -.8, .8); near = k; const c = 800 + 17000 * Math.pow(k, 2.2); if (c < 13000) cut = c;
       if (d > 46 && d < 1400 && !los(u.x, u.y, o.x, o.y, isOpaque)) { v *= .6; cut = Math.min(cut || 9e9, 950); }
     }
-    if (!(v >= .004)) return true; const s = A.createBufferSource(), k = A.createGain(); let e = s; s.buffer = two ? BUF2 : BUF; const rate = (o.r || 1) * (SAME.has(n) ? 1 : .955 + Math.random() * .09); s.playbackRate.value = SAME.has(n) ? rate : rate * sloRate(); k.gain.value = v;
+    if (!(v >= .004)) return true; const s = A.createBufferSource(), k = A.createGain(); let e = s; s.buffer = bufOf(two); const rate = (o.r || 1) * (SAME.has(n) ? 1 : .955 + Math.random() * .09); s.playbackRate.value = SAME.has(n) ? rate : rate * sloRate(); k.gain.value = v;
     if (cut) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = .4; e.connect(f); e = f; } e.connect(k); e = k; if (pan && A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.value = pan; e.connect(p); e = p; } e.connect(out); if (indoor > .4 && !SAME.has(n)) e.connect(rsend); if (o.len) { k.gain.setValueAtTime(v, now + o.len); k.gain.linearRampToValueAtTime(0, now + o.len + .12); }
     live0++; s.onended = () => { live0--; }; s.start(now + (o.at || 0), off, dur); return true;
   }
@@ -66,7 +69,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
   const LOOPS = {};
   function keep(k, n, v, r = 1, cut = 18000, pan = 0) { // k = a name for this one, so two sirens can run at once. Starts when you can hear it and stops when you can't
     if (!Number.isFinite(v + r + cut + pan)) return; let q = LOOPS[k]; const t = A.currentTime; if (q && q.n !== n) { drop(k); q = null; } if (v < .0015) { if (q) { q.g.gain.setTargetAtTime(0, t, .1); if ((q.idle = q.idle || t) < t - 2.5) drop(k); } return; }
-    if (!q) { const l = MAP[n][0], s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), p = A.createStereoPanner ? A.createStereoPanner() : null; s.buffer = BUF; s.loop = true; s.loopStart = l[0]; s.loopEnd = l[0] + l[1]; f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = cut; g.gain.value = 0; s.connect(f).connect(g); if (p) { g.connect(p); p.connect(out); } else g.connect(out); s.playbackRate.value = r; s.start(t, l[0] + Math.random() * l[1] * .9); q = LOOPS[k] = { n, s, f, g, p, w: l[2] }; }
+    if (!q) { if (!MAP[n]) return; const l = MAP[n][0], s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), p = A.createStereoPanner ? A.createStereoPanner() : null; s.buffer = bufOf(l[3]); s.loop = true; s.loopStart = l[0]; s.loopEnd = l[0] + l[1]; f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = cut; g.gain.value = 0; s.connect(f).connect(g); if (p) { g.connect(p); p.connect(out); } else g.connect(out); s.playbackRate.value = r; s.start(t, l[0] + Math.random() * l[1] * .9); q = LOOPS[k] = { n, s, f, g, p, w: l[2] }; }
     q.idle = 0; q.g.gain.setTargetAtTime(v * q.w, t, .07); q.s.playbackRate.setTargetAtTime(r, t, .04); q.f.frequency.setTargetAtTime(cut, t, .08); if (q.p) q.p.pan.setTargetAtTime(pan, t, .06);
   }
   function drop(k) { const q = LOOPS[k]; if (!q) return; const t = A.currentTime; q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, .03); try { q.s.stop(t + .2); } catch (e) { } delete LOOPS[k]; }
@@ -98,7 +101,7 @@ const gunSound = g => g.sup ? 'pip' : 'g:' + g.id; // every gun has its own shot
   }
   function world_(dt, on) { // everything you hear without anybody pressing a button
     const u = you(), c = on ? u.car : null, inn = indoor, deep = on && deepAt(u), outd = (1 - inn * .86) * (deep ? 0 : 1), hush = (snd.talk ? .6 : 1) * (1 - .45 * (snd.ears || 0)), quiet = on ? 1 : .5; if ((wn.t -= dt) < 0) { wn.t = .5; around(u); }
-    const wall = inn > .5 ? 620 : 18000, wet = mode === 'cut' ? CUT.rain : on ? mood.wet : .7, nite = on ? mood.night : 1;
+    bank3(); if (BUF3) roomNoise(dt, on, hush * quiet, keep, hear); const wall = inn > .5 ? 620 : 18000, wet = mode === 'cut' ? CUT.rain : on ? mood.wet : .7, nite = on ? mood.night : 1;
     { const w = wet * (deep ? 0 : 1) * hush * quiet, st = w * .3 * (1 - inn * .82) * (c ? .4 : 1), cut = inn > .5 ? 900 : c ? 4200 : 18000; keep('rainl', 'rainl', st, 1, cut, -.85); keep('rainr', 'rainr', st, 1, cut, .85); keep('rainin', 'rainin', c ? 0 : w * .13 * inn); keep('raintin', 'raintin', c ? w * .15 * (1 - inn) : 0); } // the street, a roof over your head, and the roof of your car
     if (burst.t && A.currentTime - burst.t > .14) { hear('tail', { x: burst.x, y: burst.y }); burst.t = 0; }
     keep('city', 'city', (deep ? .1 : .12) * (1 - inn * .45) * hush * quiet, deep ? .7 : 1, inn > .5 ? 300 : 900); { const wd = on && !deep ? CLD.w : .2; keep('wind', 'wind', outd * (.02 + wn.sea * .08 + wet * .03 + wd * wd * .3) * hush, .86 + wd * .3, wall); }

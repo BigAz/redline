@@ -76,6 +76,7 @@ function heistAct() {
   if (id === 'convoy') { const b = truckBack(); if (!r.stop || !cTruck() || !at(b, 34)) return null; if (!r.dr) return H.fuse > 0 ? { k: 'heist', w: 'wait', ...b, hold: 0, label: 'Get back!' } : perk('boom') || hasIt('charges') ? { k: 'heist', w: 'plant', ...b, hold: 1.1, label: 'Plant the charges' } : { k: 'heist', w: 'pry', ...b, hold: 7, label: 'Pry the doors open' }; return cashLeft() > 0 ? { k: 'cash', ...b, mash: 1, phase: 'grab', n: CASHN, done: CASHN - cashLeft(), label: 'Grab the money' } : null; }
   if (!H.b) return null; if (H.ph > 0 && !r.cut && (!r.alarm || id === 'museum') && at(H.box, 27)) return { k: 'heist', w: 'cut', x: H.box.x, y: H.box.y, hold: id === 'museum' ? 1.6 : 2.2, label: jobNow().cut };
   if (id === 'laundry' && (nightNowPh() || {}).t === 'Open the safe' && !(H.hush > time)) { const o = objects.find(o => o.b === H.b.id && o.t === 'Q' && at(o, 26)); if (o) return { k: 'heist', w: 'wash', o, x: o.x, y: o.y, hold: .5, label: 'Start the washers' }; }
+  if (H.star && !r.star && at(H.star, 36) && H.ph > 1 && !gemRoom(id === 'museum' ? 2 : 1)) { const c = crewAct(); return c && c.hold ? c : { k: 'heist', w: 'wait', ...H.star, hold: 0, label: 'Your bags are full. Make room for it first' }; }
   if (H.star && !r.star && at(H.star, 36) && H.ph > 1) return id === 'museum' ? { k: 'heist', w: 'lift0', ...H.star, hold: 0, label: perk('fake') ? 'Swap it for the fake' : 'Lift the crown' } : { k: 'heist', w: 'star', ...H.star, hold: 1.3, label: 'Take the Sterling Star' };
   if (id === 'bank' && r.vo && H.drain && at(H.drain, 24) && takeHere() > 0) return { k: 'heist', w: 'drain', ...H.drain, hold: 1.2, label: 'Drop into the storm drain with ' + usd(takeHere()) };
   const v = H.vault; if (v && v.lock && at(v, 34) && H.ph > 0) {
@@ -94,6 +95,7 @@ function heistDo(a) {
   else if (w === 'drill') { setRun({ drill: 1 }); snd.play('go'); hooks.others('started the drill.'); } else if (w === 'fix') { setRun({ jf: jobRun().j || 0 }); snd.play('clang', a.x, a.y); snd.play('up'); hooks.toast('It’s going again.'); hooks.others('got the drill going again.'); } else if (w === 'drain') setRun({ out: 1 }); else if (a.label) hooks.toast(a.label);
 }
 function vaultTick() { const r = jobRun(); if (r.vAt && !r.vo && H.t >= r.vAt && !guest()) openVault(); }
+const gemRoom = w => st.bags.length < BAGS || st.bags.some(b => bagFill(b) + w <= BAGMAX + .01);
 function gemIn(n, w) { return addLoot({ n, v: Math.round(jobNow().pay * jobNow().star), w, h: 1 }); }
 const press = () => { H.want = { w: 520, h: 300, sw: 640, sh: 369, x: view.w / 2, y: view.h / 2, f: c => { const s = mk(20, 12), x = s.getContext('2d'); x.drawImage(c, 0, 0, 20, 12); let n = 0, k = 0; try { const d = x.getImageData(0, 0, 20, 12).data; for (let i = 0; i < d.length; i += 4) { const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; if (v > 14) { n += v; k++; } } } catch (e) { } H.pic = c; H.lum = k ? clamp(118 / (n / k), .7, 3.2) : 1.3; } }; }; // the picture that ends up on the front page
 function shutterTick() { // photos are taken before the dials and buttons get drawn
